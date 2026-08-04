@@ -1,0 +1,35 @@
+{
+    "name": "norea/bagisto-announce",
+    "description": "Coming-soon product status, \"notify me\" subscriptions and a release-newsletter manager for Bagisto.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": [
+        "bagisto",
+        "laravel",
+        "ecommerce",
+        "coming-soon",
+        "pre-order",
+        "newsletter",
+        "notify-me"
+    ],
+    "authors": [
+        {
+            "name": "zilber-llm"
+        }
+    ],
+    "require": {
+        "php": "^8.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "Norea\\Announce\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Norea\\Announce\\Providers\\AnnounceServiceProvider"
+            ]
+        }
+    }
+}
