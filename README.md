@@ -1,5 +1,9 @@
 # Bagisto Announce
 
+[![Latest Version](https://img.shields.io/packagist/v/norea/bagisto-announce.svg?style=flat-square)](https://packagist.org/packages/norea/bagisto-announce)
+[![Total Downloads](https://img.shields.io/packagist/dt/norea/bagisto-announce.svg?style=flat-square)](https://packagist.org/packages/norea/bagisto-announce)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](LICENSE)
+
 Coming-soon product status, **"notify me"** subscriptions, and an admin **release-newsletter manager** for [Bagisto](https://bagisto.com/) 2.x.
 
 Turn any product into an announcement ("coming soon"): the storefront shows a *Notify me* form instead of the price/buy button, e-mails are collected per product, and from **Admin → Marketing → Announcements** you compose and send a release newsletter to the people who subscribed — only to those you haven't notified yet.
@@ -9,9 +13,21 @@ Turn any product into an announcement ("coming soon"): the storefront shows a *N
 - **Newsletter manager** — cards per announced product with subscriber counts; a modal to compose/edit the subject & body and send.
 - **Queued sending** — mails go out through Laravel's queue in batches; each recipient is marked *sent* so re-sends never duplicate.
 - **Subscriber editor** — click the count to open the list (date, e-mail, editable *Sent* flag); unchecking returns an address to "new" for the next send.
-- **i18n** — English, Russian, Polish included; fully translatable.
+- **i18n** — English, Ukrainian, Polish, Russian included; fully translatable.
 
 > License: MIT.
+
+---
+
+## Screenshots
+
+**Admin → Marketing → Announcements** — every coming-soon product with its subscriber counts:
+
+![Admin — announcements list](docs/screenshots/admin.png)
+
+| Compose & send a release newsletter | Storefront — "notify me" |
+| :---: | :---: |
+| ![Compose newsletter](docs/screenshots/admin-compose.png) | ![Storefront notify-me](docs/screenshots/storefront.png) |
 
 ---
 

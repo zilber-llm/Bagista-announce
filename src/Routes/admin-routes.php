@@ -3,7 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Norea\Announce\Http\Controllers\Admin\AnnouncementController;
 
-Route::group(['middleware' => ['admin'], 'prefix' => config('app.admin_url')], function () {
+Route::group(['middleware' => ['web', 'admin'], 'prefix' => config('app.admin_url')], function () {
     Route::get('marketing/announcements', [AnnouncementController::class, 'index'])
         ->name('announce.admin.index');
 
