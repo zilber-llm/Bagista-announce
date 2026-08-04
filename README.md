@@ -41,12 +41,13 @@ Turn any product into an announcement ("coming soon"): the storefront shows a *N
 
 ## Installation
 
-The package is distributed via GitHub (not Packagist yet), so add it as a VCS repository:
+Install via Composer:
 
 ```bash
-composer config repositories.bagisto-announce vcs https://github.com/zilber-llm/Bagista-announce
-composer require norea/bagisto-announce:dev-main
+composer require norea/bagisto-announce
 ```
+
+> Or pin the major version: `composer require norea/bagisto-announce:^1.0`
 
 Run the migrations (creates the subscriber/campaign tables and the `coming_soon` attribute):
 
