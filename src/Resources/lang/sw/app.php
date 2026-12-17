@@ -1,0 +1,56 @@
+<?php
+
+return [
+    'menu' => [
+        'title' => 'Matangazo',
+    ],
+    'admin' => [
+        'subject' => 'Mada',
+        'body' => 'Maudhui',
+        'col-email' => 'Barua Pepe',
+        'col-date' => 'Tarehe',
+        'save' => 'Hifadhi',
+        'title' => 'Matangazo',
+        'heading' => 'Matangazo',
+        'transport-status' => 'Imetumwa humaanisha mfumo wa barua umekubali ujumbe, si kwamba umefika kwenye kikasha. Mabadiliko ya mkono hubadilisha rekodi tu.',
+        'recipients' => 'Wapokeaji wanaostahiki: :count',
+        'subs-open' => 'Waliojisajili',
+        'last-campaign' => 'Matangazo',
+        'send-btn' => 'Tuma (:count)',
+        'empty' => 'Hakuna wapokeaji wanaostahiki.',
+        'col-sent' => 'Imetumwa',
+        'confirmed' => 'Usajili umethibitishwa.',
+        'unsubscribed' => 'Umejiondoa.',
+        'subs-hint' => 'Imetumwa humaanisha mfumo wa barua umekubali ujumbe, si kwamba umefika kwenye kikasha. Mabadiliko ya mkono hubadilisha rekodi tu.',
+        'saved' => 'Hifadhi',
+        'active-campaign' => 'Kampeni ya bidhaa hii tayari inaendelea.',
+        'flash' => [
+            'sent' => 'Kampeni kwenye foleni: wapokeaji :count.',
+            'no-recipients' => 'Hakuna wapokeaji wanaostahiki.',
+        ],
+        'status' => [
+            'queued' => 'Inasubiri',
+            'sending' => 'Inachakatwa',
+            'done' => 'Imekamilika',
+            'failed' => 'Imeshindwa',
+        ],
+    ],
+    'shop' => [
+        'soon-badge' => 'Inakuja hivi karibuni',
+        'soon-text' => 'Weka barua pepe ili kupokea tangazo la uzinduzi.',
+        'soon-placeholder' => 'Barua Pepe',
+        'soon-button' => 'Nijulishe',
+        'check-email' => 'Angalia barua pepe kuthibitisha usajili.',
+        'confirmed' => 'Usajili umethibitishwa.',
+        'unsubscribed' => 'Umejiondoa.',
+        'unavailable' => 'Bidhaa hii haipatikani kwa usajili au ununuzi.',
+        'soon-error' => 'Tafadhali jaribu tena.',
+    ],
+    'mail' => [
+        'confirm-subject' => 'Thibitisha usajili',
+        'confirm-text' => 'Thibitisha tu usajili uliouomba. Kiungo kinaisha baada ya saa 48.',
+        'confirm-button' => 'Thibitisha usajili',
+        'unsubscribe' => 'Jiondoe',
+        'button' => 'Matangazo',
+    ],
+];

@@ -1,0 +1,56 @@
+<?php
+
+return [
+    'menu' => [
+        'title' => 'Pengumuman',
+    ],
+    'admin' => [
+        'subject' => 'Subjek',
+        'body' => 'Konten',
+        'col-email' => 'Email',
+        'col-date' => 'Tanggal',
+        'save' => 'Simpan',
+        'title' => 'Pengumuman',
+        'heading' => 'Pengumuman',
+        'transport-status' => 'Terkirim berarti diterima oleh pengangkut email, bukan masuk ke kotak masuk. Perubahan manual hanya mengubah catatan.',
+        'recipients' => 'Penerima yang memenuhi syarat: :count',
+        'subs-open' => 'Pelanggan',
+        'last-campaign' => 'Pengumuman',
+        'send-btn' => 'Kirim (:count)',
+        'empty' => 'Tidak ada penerima yang memenuhi syarat.',
+        'col-sent' => 'Terkirim',
+        'confirmed' => 'Langganan dikonfirmasi.',
+        'unsubscribed' => 'Anda telah berhenti berlangganan.',
+        'subs-hint' => 'Terkirim berarti diterima oleh pengangkut email, bukan masuk ke kotak masuk. Perubahan manual hanya mengubah catatan.',
+        'saved' => 'Simpan',
+        'active-campaign' => 'Kampanye untuk produk ini sudah aktif.',
+        'flash' => [
+            'sent' => 'Kampanye dalam antrean: :count penerima.',
+            'no-recipients' => 'Tidak ada penerima yang memenuhi syarat.',
+        ],
+        'status' => [
+            'queued' => 'Menunggu',
+            'sending' => 'Sedang Diproses',
+            'done' => 'Selesai',
+            'failed' => 'Gagal',
+        ],
+    ],
+    'shop' => [
+        'soon-badge' => 'Segera hadir',
+        'soon-text' => 'Tinggalkan email untuk menerima pengumuman peluncuran.',
+        'soon-placeholder' => 'Email',
+        'soon-button' => 'Beri tahu saya',
+        'check-email' => 'Periksa email untuk mengonfirmasi langganan.',
+        'confirmed' => 'Langganan dikonfirmasi.',
+        'unsubscribed' => 'Anda telah berhenti berlangganan.',
+        'unavailable' => 'Produk ini tidak tersedia untuk langganan atau pembelian.',
+        'soon-error' => 'Silakan coba lagi.',
+    ],
+    'mail' => [
+        'confirm-subject' => 'Konfirmasi langganan',
+        'confirm-text' => 'Konfirmasikan hanya langganan yang Anda minta. Tautan berlaku selama 48 jam.',
+        'confirm-button' => 'Konfirmasi langganan',
+        'unsubscribe' => 'Berhenti berlangganan',
+        'button' => 'Pengumuman',
+    ],
+];

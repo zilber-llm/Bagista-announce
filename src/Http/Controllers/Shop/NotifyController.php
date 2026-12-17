@@ -3,38 +3,32 @@
 namespace Norea\Announce\Http\Controllers\Shop;
 
 use Illuminate\Http\Request;
-use Illuminate\Routing\Controller;
-use Illuminate\Support\Facades\DB;
+use Norea\Announce\Http\Requests\NotifyRequest;
+use Norea\Announce\Services\SubscriptionService;
+use Webkul\Shop\Http\Controllers\Controller;
 
-/**
- * Collects "notify me when released" subscriptions for coming-soon products.
- */
 class NotifyController extends Controller
 {
-    public function store(Request $request)
+    public function __construct(protected SubscriptionService $subscriptions) {}
+
+    public function store(NotifyRequest $request)
     {
-        $data = $request->validate([
-            'product_id' => 'required|integer|exists:products,id',
-            'email'      => 'required|email|max:255',
-        ]);
+        $this->subscriptions->subscribe($request->validated(), app()->getLocale());
 
-        $email = mb_strtolower(trim($data['email']));
+        return response()->json(['message' => trans('announce::app.shop.check-email')]);
+    }
 
-        $exists = DB::table('announce_subscribers')
-            ->where('product_id', $data['product_id'])
-            ->where('email', $email)
-            ->exists();
+    public function confirm(Request $request, int $subscriber)
+    {
+        $this->subscriptions->confirm($subscriber, (string) $request->query('token'));
 
-        if (! $exists) {
-            DB::table('announce_subscribers')->insert([
-                'product_id' => $data['product_id'],
-                'email'      => $email,
-                'locale'     => app()->getLocale(),
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
-        }
+        return view('announce::shop.message', ['message' => trans('announce::app.shop.confirmed')]);
+    }
 
-        return response()->json(['success' => true]);
+    public function unsubscribe(int $subscriber)
+    {
+        $this->subscriptions->unsubscribe($subscriber);
+
+        return view('announce::shop.message', ['message' => trans('announce::app.shop.unsubscribed')]);
     }
 }

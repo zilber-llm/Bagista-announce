@@ -1,127 +1,115 @@
 # Bagisto Announce
 
-[![Latest Version](https://img.shields.io/packagist/v/norea/bagisto-announce.svg?style=flat-square)](https://packagist.org/packages/norea/bagisto-announce)
-[![Total Downloads](https://img.shields.io/packagist/dt/norea/bagisto-announce.svg?style=flat-square)](https://packagist.org/packages/norea/bagisto-announce)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](LICENSE)
+Coming-soon products, confirmed email subscriptions and queued release announcements for Bagisto. Composer package: **`norea/bagisto-announce`** (MIT).
 
-Coming-soon product status, **"notify me"** subscriptions, and an admin **release-newsletter manager** for [Bagisto](https://bagisto.com/) 2.x.
+Working version: **1.1.0-dev**, branch **`wip/1.1.0`**. This is an **unreleased Marketplace review candidate**. No new release or tag has been published. See [the review report](docs/marketplace-review.md) for measured results and remaining review decisions.
 
-Turn any product into an announcement ("coming soon"): the storefront shows a *Notify me* form instead of the price/buy button, e-mails are collected per product, and from **Admin → Marketing → Announcements** you compose and send a release newsletter to the people who subscribed — only to those you haven't notified yet.
+## Compatibility
 
-- **Coming-soon flag** — a boolean `coming_soon` product attribute (created automatically, sits next to *Featured* in the product settings).
-- **Notify-me capture** — a public, rate-limited endpoint stores subscriber e-mails per product.
-- **Newsletter manager** — cards per announced product with subscriber counts; a modal to compose/edit the subject & body and send.
-- **Queued sending** — mails go out through Laravel's queue in batches; each recipient is marked *sent* so re-sends never duplicate.
-- **Subscriber editor** — click the count to open the list (date, e-mail, editable *Sent* flag); unchecking returns an address to "new" for the next send.
-- **i18n** — English, Ukrainian, Polish, Russian included; fully translatable.
+- PHP **8.4+** (`^8.4`), Laravel **13** (`^13.0`). Tested with PHP 8.4.28 and Laravel 13.39.0.
+- Supported Bagisto range: **`>=2.5.1 <2.5.2`**. Only **2.5.1** has been tested. The same range is recorded in `composer.json` under `extra.bagisto`; the provider refuses other host versions.
+- Automatic storefront integration supports Bagisto 2.5.1's **standard default theme**. Custom themes require an integration review.
+- A transactional MySQL/MariaDB database and a persistent asynchronous queue. Use the same database connection for Bagisto products and the announcement tables.
 
-> License: MIT.
+### Why there is no Composer `require` on `bagisto/bagisto`
 
----
+A normal Bagisto installation without Git metadata can have Composer root version `1.0.0+no-version-set`. A dependency on `bagisto/bagisto >=2.5.1 <2.5.2` then fails because Composer cannot replace the root package. This was reproduced using the actual 2.5.1 root manifest, without `COMPOSER_ROOT_VERSION` or an edited root version. See [Composer's explanation](https://getcomposer.org/dep-on-root).
 
-## Screenshots
-
-**Admin → Marketing → Announcements** — every coming-soon product with its subscriber counts:
-
-![Admin — announcements list](docs/screenshots/admin.png)
-
-| Compose & send a release newsletter | Storefront — "notify me" |
-| :---: | :---: |
-| ![Compose newsletter](docs/screenshots/admin-compose.png) | ![Storefront notify-me](docs/screenshots/storefront.png) |
-
----
-
-## Requirements
-
-- Bagisto 2.x (Laravel 11/12, PHP 8.1+)
-- A running queue worker (sending is queued):
-  ```bash
-  php artisan queue:work
-  ```
+The manifest requires PHP/Laravel/Concord, records the Bagisto range as metadata, and the package checks the actual host version at runtime. **Marketplace acceptance of this alternative must be agreed with Bagisto.** Do not use a fictitious `provide`, `replace`, a wildcard host dependency or a forced root version to hide the failure.
 
 ## Installation
 
-Install via Composer:
+Use an already installed and seeded Bagisto 2.5.1. The released `v1.0.0` on Packagist does **not** contain these fixes. For local review, add this checkout as a Composer path repository in a disposable Bagisto installation:
 
 ```bash
-composer require norea/bagisto-announce
-```
-
-> Or pin the major version: `composer require norea/bagisto-announce:^1.0`
-
-Run the migrations (creates the subscriber/campaign tables and the `coming_soon` attribute):
-
-```bash
+composer config repositories.announce path /absolute/path/to/Bagista-announce
+composer require norea/bagisto-announce:dev-main
 php artisan migrate
-```
-
-Optionally publish the config:
-
-```bash
-php artisan vendor:publish --tag=announce-config
-```
-
-Clear caches so the new menu item and routes are picked up:
-
-```bash
 php artisan optimize:clear
+php artisan responsecache:clear
 ```
 
-## Storefront integration (one include)
+A path repository may assign an explicit local review version using its `options.versions`; this versions the extension only, not the Bagisto root package. After an approved release, installation will use `composer require norea/bagisto-announce:^1.1`.
 
-The admin side works out of the box. To show the *Notify me* form on the product page, add this include where the buy button is — in a theme override of
-`packages/Webkul/Shop/src/Resources/views/products/view.blade.php` (or your theme's copy):
+No core edits, theme edits, manual Blade includes or CSRF exemptions are required. The package uses view composers to supply its version-specific product and catalog-card templates. Ordinary product detail pages use the original Bagisto view. Coming-soon pages omit prices, quantities, Add to Cart and Buy Now; catalog cards link to Notify Me. Price-offer structured data is omitted on coming-soon detail pages.
 
-```blade
-{{-- Shows a "Coming soon — notify me" box; renders nothing for normal products --}}
-@include('announce::shop.notify', ['product' => $product])
+The source templates and standard translated labels derive from Bagisto 2.5.1 (MIT); see [the retained upstream license](docs/BAGISTO-LICENSE). They must be reviewed against upstream before widening compatibility.
+
+## Upgrade from 1.0.0
+
+1. Back up the database, published configuration and customized views. Put the shop into maintenance mode (`php artisan down`). Stop new campaign launches, let old workers finish, then stop them before replacing code. Resolve old `queued`/`sending` campaigns explicitly; the migration refuses unfinished legacy campaigns.
+2. Replace the extension, then run `php artisan migrate`. The separate repair migration updates the attribute through `AttributeRepository`, preserves its ID, all saved product values and product statuses, sets default `0` and `is_user_defined=1`, and supplies translated labels. The attribute remains in the same family groups as `featured`.
+3. The schema migration checks orphaned product references **before** making its schema changes. It stops with a row count if any exist; export and resolve them explicitly, then retry. It never silently deletes orphaned records. Foreign keys then cascade product deletion to subscribers/campaigns and their delivery records.
+4. Existing `email`, `name`, `locale` and `notified_at` are preserved. The legacy `name` column is retained for data compatibility; new forms do not collect names. Existing subscriptions remain **unconfirmed**. Historical sent dates are not treated as consent. An interested customer can request a new confirmation through the product form.
+5. Clear compiled views, configuration and response caches; restart workers and bring the shop back up (`php artisan up`). Old published views must be reviewed for the new form/route names. New translations/configuration use kebab-case keys; the old `attribute_code` configuration alias is accepted to preserve customized attribute codes. Replace it with `attribute-code` in your published config.
+
+## Queue and mail
+
+For example, configure:
+
+```dotenv
+QUEUE_CONNECTION=database
+DB_QUEUE_RETRY_AFTER=180
+MAIL_MAILER=smtp
+MAIL_HOST=127.0.0.1
+MAIL_PORT=1025
+MAIL_FROM_ADDRESS=announce@example.test
+MAIL_FROM_NAME="Test Store"
 ```
 
-To also hide the price / add-to-cart for announced products, wrap those blocks:
+Create queue tables if your Bagisto installation does not already have them, migrate, and supervise a worker:
 
-```blade
-@if (! $product->coming_soon)
-    {{-- existing price + add-to-cart / buy-now markup --}}
-@endif
+```bash
+php artisan queue:work database --tries=3 --timeout=120
+php artisan queue:restart
 ```
 
-That's it — the partial includes its own JavaScript and posts to the package's
-CSRF-exempt, rate-limited `announce/notify` endpoint.
+Use a persistent queue, never `sync` for production sending. The queue's `retry_after` must exceed the worker timeout. Configure an SMTP timeout below the worker timeout. The worker must share the application's URL, key, database and mail configuration. All testing should use a local SMTP receiver such as Mailpit and synthetic addresses.
 
-### Optional: badge on catalog cards
+A confirmation job contains a signed link expiring after 48 hours. Duplicate requests do not create duplicate subscribers or repeatedly mail confirmations; another confirmation may be requested after 24 hours. Limits are 10 requests/minute/IP and 3/hour/normalized email. Storefront `web`/`shop` middleware supplies sessions, CSRF and the current channel's locale; a client-supplied language is not trusted independently of that middleware.
 
-If you expose the attribute in your product API resource
-(`'coming_soon' => (bool) $this->coming_soon`), you can show a "Coming soon"
-badge on listing cards and hide their add-to-cart button with a simple
-`v-if="! product.coming_soon"` in the card component.
+Only confirmed, not-unsubscribed, not-notified subscriptions are eligible for a release campaign. Each message contains a signed unsubscribe link. The worker uses each subscriber's saved locale and restores its previous locale in `finally`, including transport failures. Admin-authored subject/body are sent verbatim as plain text; the email layout and actions use the recipient's locale. Email is normalized to lowercase and plain-text content is escaped before rendering.
 
-## Usage
+The product row lock and unique nullable `active_product_id` permit **one active campaign per product**. A durable per-campaign/per-subscriber delivery snapshot survives retries. Worker attempts skip successful deliveries and recheck confirmation/unsubscribe immediately before sending. Completion releases the product; a terminal failed job also releases it. After terminal failure, start a new campaign for remaining eligible subscribers; retrying the old inactive job is a no-op.
 
-1. Edit a product → in the settings turn on **Coming soon**, save.
-2. The product page shows the *Notify me* form; visitors subscribe.
-3. Go to **Admin → Marketing → Announcements**. Each announced product shows how
-   many subscribed and how many are new.
-4. Click **Compose newsletter**, edit subject/body, **Send** — it queues and mails
-   only the new subscribers, then marks them sent.
-5. Click the subscriber count to view/edit the list; uncheck **Sent** to include
-   someone again next time. **Save** to apply.
-6. When the product actually launches, turn **Coming soon** off — it becomes a
-   normal, purchasable product.
+**Sent** means the transport accepted the message, not that it reached the inbox. This timestamp is set inside the worker only after synchronous transport acknowledgement; putting a job on the queue does not set it. There is no second queue layer inside the mailable. Null/cancelled transport responses and exceptions leave the recipient pending. Ordinary retries and duplicate job execution skip committed successes. SMTP cannot provide an exactly-once guarantee across a process crash after external acceptance and before the database commit; reconciliation is required in that narrow ambiguity window.
 
-## Configuration
+## Administration and extension points
 
-`config/announce.php`:
+Grant **Marketing → Announcements** (`marketing.announcements`) to a role. `admin-menu.php` and `acl.php` are merged through the provider; all read/write routes use Bagisto's admin middleware and ACL. A package menu adapter supplies structural parents for leaf-only announcement permissions without granting access to other marketing routes.
 
-| Key | Default | Description |
-| --- | --- | --- |
-| `attribute_code` | `coming_soon` | Boolean product attribute that flags an announcement. |
-| `chunk_size` | `50` | Recipients processed per batch when a campaign runs. |
+The screen uses standard admin forms and a paginated, searchable Subscriber DataGrid. Open a row's edit action to change Sent. A manual change sends no mail, does not confirm consent and cannot override an unsubscribe. Editing sent flags is refused while the product has an active campaign. Dates use `core()->formatDate()`; the layout displays flash messages once.
 
-## How it stores data
+The package registers Contracts, Proxies and Repositories through a Concord `ModuleServiceProvider`. Models use explicit `$fillable` lists. Controllers, jobs and views do not query the DB facade directly.
 
-- `announce_subscribers` — `product_id`, `email`, `locale`, `notified_at`.
-- `announce_campaigns` — one row per send: `subject`, `body`, `total_recipients`, `sent_count`, `status`.
+Events:
 
-## License
+- `announce.subscription.before` / `announce.subscription.after`: subscription request / persisted subscription.
+- `announce.campaign.before` / `announce.campaign.after`: campaign creation / completed campaign.
+- `announce.campaign.send.before` / `announce.campaign.send.after`: individual transport send.
 
-[MIT](LICENSE) © zilber-llm
+Listeners run within the relevant transaction; use after-commit listeners for external effects. Exceptions in listeners fail that transaction. Cart protection uses `checkout.cart.add.before`, checks every prepared composite line before persistence through the package Cart subclass, and rechecks existing carts during validation.
+
+Public routes: `shop.announce.notify`, `shop.announce.confirm`, `shop.announce.unsubscribe`. Admin routes start with `admin.marketing.announcements`, with `index`, `send`, `subscribers`, and `subscribers.update` suffixes. The old route **names** are replaced; the main admin URL remains unchanged.
+
+## Rollback and removal
+
+The attribute-create and metadata-repair migrations deliberately retain the attribute and product values on rollback. Reintroducing the inherited `featured` defaults would bring back the bug. Rolling back the security migration removes its new consent/delivery fields and FKs; back up those records before any rollback. Rolling back the initial table migrations deletes announcement tables, so export subscription/campaign data first.
+
+For permanent removal, stop/drain workers, export the tables and attribute values, and decide which products should remain unavailable after the package's purchase guard is removed. Remove any old published partials or overrides. If the attribute must also be deleted, use Bagisto's attribute administration or `AttributeRepository::delete($id)` **only after exporting its values**; that deletion is intentionally not an automatic migration rollback. Finally remove the Composer package and clear caches. No uninstall operation bulk-updates product statuses.
+
+## Tests
+
+Feature tests follow Bagisto's Pest conventions and run against an installed, seeded disposable host. Database names must start with `announce_`; never use a real shop database. Install this package into that host and run its migrations first. `BAGISTO_ROOT` selects the test host; it is unrelated to Composer root-version resolution.
+
+```bash
+BAGISTO_ROOT=/path/to/bagisto DB_DATABASE=announce_feature \
+  php /path/to/bagisto/vendor/bin/pest --configuration=phpunit.xml
+php /path/to/bagisto/vendor/bin/pint --config=/path/to/bagisto/pint.json --test
+```
+
+The feature database should start with Bagisto seed data and no announcement subscriptions/campaigns. Integration scripts in `tests/Integration` additionally require `APP_ENV=testing` and an `announce_*` database. `orphan-preflight.php` rolls back and reapplies the last schema migration and creates/deletes a synthetic orphan: use a dedicated upgrade-test database only. See [the report](docs/marketplace-review.md) for actual commands, results, concurrency/worker runs and browser coverage.
+
+## Repository spelling
+
+Keep `norea/bagisto-announce` and the current `zilber-llm/Bagista-announce` repository unchanged for this review. A later owner-approved rename to `Bagisto-announce` should be accompanied by checks of redirects, Composer's source/dist URLs, Packagist webhooks, CI, deploy keys, badges and documentation links. Do not combine a repository rename with a package-identifier rename.

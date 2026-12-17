@@ -1,0 +1,56 @@
+<?php
+
+return [
+    'menu' => [
+        'title' => 'Aankondigingen',
+    ],
+    'admin' => [
+        'subject' => 'Onderwerp',
+        'body' => 'Inhoud',
+        'col-email' => 'E-mail',
+        'col-date' => 'Datum',
+        'save' => 'Opslaan',
+        'title' => 'Aankondigingen',
+        'heading' => 'Aankondigingen',
+        'transport-status' => 'Verzonden betekent aanvaard door de mailserver, niet bezorgd in de inbox. Handmatige wijzigingen veranderen alleen de registratie.',
+        'recipients' => 'Geschikte ontvangers: :count',
+        'subs-open' => 'Abonnees',
+        'last-campaign' => 'Aankondigingen',
+        'send-btn' => 'Verstuur (:count)',
+        'empty' => 'Geen geschikte ontvangers.',
+        'col-sent' => 'Verzonden',
+        'confirmed' => 'Aanmelding bevestigd.',
+        'unsubscribed' => 'U bent afgemeld.',
+        'subs-hint' => 'Verzonden betekent aanvaard door de mailserver, niet bezorgd in de inbox. Handmatige wijzigingen veranderen alleen de registratie.',
+        'saved' => 'Opslaan',
+        'active-campaign' => 'Er loopt al een campagne voor dit product.',
+        'flash' => [
+            'sent' => 'Campagne in wachtrij: :count ontvangers.',
+            'no-recipients' => 'Geen geschikte ontvangers.',
+        ],
+        'status' => [
+            'queued' => 'Wachtend',
+            'sending' => 'Bezig met verwerken',
+            'done' => 'Voltooid',
+            'failed' => 'Mislukt',
+        ],
+    ],
+    'shop' => [
+        'soon-badge' => 'Binnenkort',
+        'soon-text' => 'Laat uw e-mailadres achter voor een bericht bij de introductie.',
+        'soon-placeholder' => 'E-mail',
+        'soon-button' => 'Houd mij op de hoogte',
+        'check-email' => 'Controleer uw e-mail en bevestig uw aanmelding.',
+        'confirmed' => 'Aanmelding bevestigd.',
+        'unsubscribed' => 'U bent afgemeld.',
+        'unavailable' => 'Dit product kan niet worden gevolgd of gekocht.',
+        'soon-error' => 'Probeer het opnieuw.',
+    ],
+    'mail' => [
+        'confirm-subject' => 'Bevestig uw aanmelding',
+        'confirm-text' => 'Bevestig alleen een door uzelf aangevraagde aanmelding. Deze link vervalt na 48 uur.',
+        'confirm-button' => 'Aanmelding bevestigen',
+        'unsubscribe' => 'Afmelden',
+        'button' => 'Aankondigingen',
+    ],
+];

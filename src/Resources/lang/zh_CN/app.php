@@ -1,0 +1,56 @@
+<?php
+
+return [
+    'menu' => [
+        'title' => '商品公告',
+    ],
+    'admin' => [
+        'subject' => '主题',
+        'body' => '内容',
+        'col-email' => '电子邮件',
+        'col-date' => '日期',
+        'save' => '保存',
+        'title' => '商品公告',
+        'heading' => '商品公告',
+        'transport-status' => '已发送表示邮件传输系统已接受，不保证送达收件箱。手动修改仅更改记录。',
+        'recipients' => '符合条件的收件人：:count',
+        'subs-open' => '订阅者',
+        'last-campaign' => '商品公告',
+        'send-btn' => '发送 (:count)',
+        'empty' => '没有符合条件的收件人。',
+        'col-sent' => '已发送',
+        'confirmed' => '订阅已确认。',
+        'unsubscribed' => '您已取消订阅。',
+        'subs-hint' => '已发送表示邮件传输系统已接受，不保证送达收件箱。手动修改仅更改记录。',
+        'saved' => '保存',
+        'active-campaign' => '此商品已有正在进行的活动。',
+        'flash' => [
+            'sent' => '活动已排队，收件人：:count。',
+            'no-recipients' => '没有符合条件的收件人。',
+        ],
+        'status' => [
+            'queued' => '待处理',
+            'sending' => '处理中',
+            'done' => '已完成',
+            'failed' => '失败',
+        ],
+    ],
+    'shop' => [
+        'soon-badge' => '即将推出',
+        'soon-text' => '留下邮箱以接收发售通知。',
+        'soon-placeholder' => '电子邮件',
+        'soon-button' => '通知我',
+        'check-email' => '请检查邮件并确认订阅。',
+        'confirmed' => '订阅已确认。',
+        'unsubscribed' => '您已取消订阅。',
+        'unavailable' => '此商品不支持订阅或购买。',
+        'soon-error' => '请重试。',
+    ],
+    'mail' => [
+        'confirm-subject' => '请确认订阅',
+        'confirm-text' => '请仅确认您本人请求的订阅。链接将在48小时后失效。',
+        'confirm-button' => '确认订阅',
+        'unsubscribe' => '取消订阅',
+        'button' => '商品公告',
+    ],
+];

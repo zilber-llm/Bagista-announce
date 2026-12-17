@@ -18,7 +18,9 @@
         }
     ],
     "require": {
-        "php": "^8.1"
+        "php": "^8.4",
+        "laravel/framework": "^13.0",
+        "konekt/concord": "^1.18"
     },
     "autoload": {
         "psr-4": {
@@ -30,6 +32,20 @@
             "providers": [
                 "Norea\\Announce\\Providers\\AnnounceServiceProvider"
             ]
+        },
+        "bagisto": {
+            "supported": ">=2.5.1 <2.5.2",
+            "tested": [
+                "2.5.1"
+            ]
+        },
+        "branch-alias": {
+            "dev-wip/1.1.0": "1.1.x-dev"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Norea\\Announce\\Tests\\": "tests/"
         }
     }
 }

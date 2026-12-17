@@ -1,0 +1,7 @@
+
+   INFO  Running migrations.  
+
+  2024_01_01_000003_create_coming_soon_attribute ................ 15.56ms DONE
+  2026_12_17_000004_repair_coming_soon_attribute ................ 10.25ms DONE
+  2026_12_17_000005_secure_announcements ....................... 500.36ms DONE
+

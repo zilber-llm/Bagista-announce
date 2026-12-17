@@ -1,0 +1,56 @@
+<?php
+
+return [
+    'menu' => [
+        'title' => 'Anuncios',
+    ],
+    'admin' => [
+        'subject' => 'Asunto',
+        'body' => 'Contenido',
+        'col-email' => 'Correo electrónico',
+        'col-date' => 'Fecha',
+        'save' => 'Guardar',
+        'title' => 'Anuncios',
+        'heading' => 'Anuncios',
+        'transport-status' => 'Enviado significa aceptado por el transporte de correo, sin garantizar la recepción. Los cambios manuales solo modifican el registro.',
+        'recipients' => 'Destinatarios aptos: :count',
+        'subs-open' => 'Suscriptores',
+        'last-campaign' => 'Anuncios',
+        'send-btn' => 'Enviar (:count)',
+        'empty' => 'No hay destinatarios aptos.',
+        'col-sent' => 'Enviado',
+        'confirmed' => 'Suscripción confirmada.',
+        'unsubscribed' => 'Te has dado de baja.',
+        'subs-hint' => 'Enviado significa aceptado por el transporte de correo, sin garantizar la recepción. Los cambios manuales solo modifican el registro.',
+        'saved' => 'Guardar',
+        'active-campaign' => 'Ya hay una campaña activa para este producto.',
+        'flash' => [
+            'sent' => 'Campaña en cola: :count destinatarios.',
+            'no-recipients' => 'No hay destinatarios aptos.',
+        ],
+        'status' => [
+            'queued' => 'Pendiente',
+            'sending' => 'Procesando',
+            'done' => 'Completado',
+            'failed' => 'Error',
+        ],
+    ],
+    'shop' => [
+        'soon-badge' => 'Próximamente',
+        'soon-text' => 'Deja tu correo para recibir el anuncio de lanzamiento.',
+        'soon-placeholder' => 'Correo electrónico',
+        'soon-button' => 'Avisarme',
+        'check-email' => 'Revisa tu correo para confirmar la suscripción.',
+        'confirmed' => 'Suscripción confirmada.',
+        'unsubscribed' => 'Te has dado de baja.',
+        'unavailable' => 'Este producto no admite suscripciones ni compras.',
+        'soon-error' => 'Inténtalo de nuevo.',
+    ],
+    'mail' => [
+        'confirm-subject' => 'Confirma tu suscripción',
+        'confirm-text' => 'Confirma solo una suscripción que hayas solicitado. El enlace caduca en 48 horas.',
+        'confirm-button' => 'Confirmar suscripción',
+        'unsubscribe' => 'Darse de baja',
+        'button' => 'Anuncios',
+    ],
+];

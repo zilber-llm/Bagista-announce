@@ -1,0 +1,218 @@
+
+   INFO  Preparing database.  
+
+  Creating migration table ...................................... 27.27ms DONE
+
+   INFO  Running migrations.  
+
+  2014_10_12_000000_create_users_table .......................... 61.84ms DONE
+  2014_10_12_100000_create_admin_password_resets_table .......... 61.26ms DONE
+  2014_10_12_100000_create_password_resets_table ................ 59.69ms DONE
+  2018_06_12_111907_create_admins_table ......................... 96.49ms DONE
+  2018_06_13_055341_create_roles_table .......................... 18.91ms DONE
+  2018_07_05_130148_create_attributes_table ..................... 61.49ms DONE
+  2018_07_05_132854_create_attribute_translations_table ........ 107.57ms DONE
+  2018_07_05_135150_create_attribute_families_table ............. 22.38ms DONE
+  2018_07_05_135152_create_attribute_groups_table .............. 220.20ms DONE
+  2018_07_05_140832_create_attribute_options_table .............. 68.40ms DONE
+  2018_07_05_140856_create_attribute_option_translations_table . 107.02ms DONE
+  2018_07_05_142820_create_categories_table ..................... 65.19ms DONE
+  2018_07_10_055143_create_locales_table ........................ 67.26ms DONE
+  2018_07_20_054426_create_countries_table ...................... 20.02ms DONE
+  2018_07_20_054502_create_currencies_table ..................... 21.86ms DONE
+  2018_07_20_054542_create_currency_exchange_rates_table ....... 111.57ms DONE
+  2018_07_20_064849_create_channels_table ...................... 398.24ms DONE
+  2018_07_21_142836_create_category_translations_table ......... 159.08ms DONE
+  2018_07_23_110040_create_inventory_sources_table .............. 61.28ms DONE
+  2018_07_24_082635_create_customer_groups_table ................ 65.28ms DONE
+  2018_07_24_082930_create_customers_table ..................... 197.12ms DONE
+  2018_07_27_065727_create_products_table ...................... 717.66ms DONE
+  2018_07_27_070011_create_product_attribute_values_table ...... 157.92ms DONE
+  2018_07_27_092623_create_product_reviews_table ................ 65.19ms DONE
+  2018_07_27_113941_create_product_images_table ................. 67.29ms DONE
+  2018_07_27_113956_create_product_inventories_table ........... 157.98ms DONE
+  2018_08_30_064755_create_tax_categories_table ................. 70.64ms DONE
+  2018_08_30_065042_create_tax_rates_table ...................... 63.27ms DONE
+  2018_08_30_065840_create_tax_mappings_table .................. 165.76ms DONE
+  2018_09_05_150444_create_cart_table .......................... 118.01ms DONE
+  2018_09_05_150915_create_cart_items_table .................... 203.94ms DONE
+  2018_09_11_064045_customer_password_resets .................... 67.47ms DONE
+  2018_09_19_093453_create_cart_payment ......................... 70.84ms DONE
+  2018_09_19_093508_create_cart_shipping_rates_table ............ 21.60ms DONE
+  2018_09_20_060658_create_core_config_table .................... 22.21ms DONE
+  2018_09_27_113154_create_orders_table ........................ 168.29ms DONE
+  2018_09_27_113207_create_order_items_table ................... 117.75ms DONE
+  2018_09_27_115022_create_shipments_table ..................... 117.11ms DONE
+  2018_09_27_115029_create_shipment_items_table ................. 68.03ms DONE
+  2018_09_27_115135_create_invoices_table ....................... 65.20ms DONE
+  2018_09_27_115144_create_invoice_items_table ................. 114.33ms DONE
+  2018_10_01_095504_create_order_payment_table .................. 67.94ms DONE
+  2018_10_03_025230_create_wishlist_table ...................... 160.03ms DONE
+  2018_10_12_101803_create_country_translations_table ........... 70.29ms DONE
+  2018_10_12_101913_create_country_states_table ................. 65.01ms DONE
+  2018_10_12_101923_create_country_state_translations_table ..... 67.26ms DONE
+  2018_11_16_173504_create_subscribers_list_table .............. 112.04ms DONE
+  2018_11_21_144411_create_cart_item_inventories_table .......... 22.58ms DONE
+  2018_12_06_185202_create_product_flat_table .................. 202.71ms DONE
+  2018_12_24_123812_create_channel_inventory_sources_table ..... 161.53ms DONE
+  2018_12_26_165327_create_product_ordered_inventories_table ... 159.08ms DONE
+  2019_05_13_024321_create_cart_rules_table ..................... 22.22ms DONE
+  2019_05_13_024322_create_cart_rule_channels_table ............ 110.24ms DONE
+  2019_05_13_024323_create_cart_rule_customer_groups_table ..... 119.04ms DONE
+  2019_05_13_024324_create_cart_rule_translations_table ........ 113.11ms DONE
+  2019_05_13_024325_create_cart_rule_customers_table ........... 110.57ms DONE
+  2019_05_13_024326_create_cart_rule_coupons_table .............. 80.45ms DONE
+  2019_05_13_024327_create_cart_rule_coupon_usage_table ........ 103.30ms DONE
+  2019_06_17_180258_create_product_downloadable_samples_table ... 60.13ms DONE
+  2019_06_17_180314_create_product_downloadable_sample_translations_table  66.11ms DONE
+  2019_06_17_180325_create_product_downloadable_links_table ..... 65.00ms DONE
+  2019_06_17_180346_create_product_downloadable_link_translations_table  65.77ms DONE
+  2019_06_21_202249_create_downloadable_link_purchased_table ... 153.31ms DONE
+  2019_07_02_180307_create_booking_products_table ............... 70.41ms DONE
+  2019_07_05_154415_create_booking_product_default_slots_table .. 67.73ms DONE
+  2019_07_05_154429_create_booking_product_appointment_slots_table  69.19ms DONE
+  2019_07_05_154440_create_booking_product_event_tickets_table .. 68.37ms DONE
+  2019_07_05_154451_create_booking_product_rental_slots_table ... 68.28ms DONE
+  2019_07_05_154502_create_booking_product_table_slots_table .... 69.07ms DONE
+  2019_07_30_153530_create_cms_pages_table ...................... 20.14ms DONE
+  2019_07_31_143339_create_category_filterable_attributes_table  114.83ms DONE
+  2019_08_02_105320_create_product_grouped_products_table ...... 113.22ms DONE
+  2019_08_20_170510_create_product_bundle_options_table ......... 70.01ms DONE
+  2019_08_20_170520_create_product_bundle_option_translations_table  115.94ms DONE
+  2019_08_20_170528_create_product_bundle_option_products_table  112.91ms DONE
+  2019_09_11_184511_create_refunds_table ........................ 69.05ms DONE
+  2019_09_11_184519_create_refund_items_table .................. 163.86ms DONE
+  2019_12_03_184613_create_catalog_rules_table .................. 23.56ms DONE
+  2019_12_03_184651_create_catalog_rule_channels_table ......... 110.34ms DONE
+  2019_12_03_184732_create_catalog_rule_customer_groups_table .. 113.97ms DONE
+  2019_12_06_101110_create_catalog_rule_products_table ......... 209.57ms DONE
+  2019_12_06_110507_create_catalog_rule_product_prices_table ... 201.25ms DONE
+  2019_12_14_000001_create_personal_access_tokens_table ........ 110.19ms DONE
+  2020_01_14_191854_create_cms_page_translations_table ......... 115.73ms DONE
+  2020_01_15_130209_create_cms_page_channels_table ............. 159.81ms DONE
+  2020_02_18_165639_create_bookings_table ...................... 210.06ms DONE
+  2020_02_21_121201_create_booking_product_event_ticket_translations_table  114.54ms DONE
+  2020_04_16_185147_add_table_addresses ........................ 164.51ms DONE
+  2020_05_06_171638_create_order_comments_table ................. 68.90ms DONE
+  2020_05_21_171500_create_product_customer_group_prices_table . 110.84ms DONE
+  2020_06_25_162154_create_customer_social_accounts_table ...... 111.72ms DONE
+  2020_08_07_174804_create_gdpr_data_request_table .............. 69.04ms DONE
+  2020_11_19_112228_create_product_videos_table ................. 68.97ms DONE
+  2020_11_26_141455_create_marketing_templates_table ............ 20.03ms DONE
+  2020_11_26_150534_create_marketing_events_table ............... 23.82ms DONE
+  2020_11_26_150644_create_marketing_campaigns_table ........... 212.71ms DONE
+  2020_12_21_000200_create_channel_translations_table .......... 166.17ms DONE
+  2020_12_27_121950_create_jobs_table ........................... 68.33ms DONE
+  2021_03_11_212124_create_order_transactions_table ............. 67.44ms DONE
+  2021_04_07_132010_create_product_review_images_table .......... 69.45ms DONE
+  2021_12_15_104544_notifications ............................... 68.95ms DONE
+  2022_03_15_160510_create_failed_jobs_table .................... 72.44ms DONE
+  2022_04_01_094622_create_sitemaps_table ....................... 19.15ms DONE
+  2022_10_03_144232_create_product_price_indices_table ......... 153.43ms DONE
+  2022_10_04_144444_create_job_batches_table .................... 24.58ms DONE
+  2022_10_08_134150_create_product_inventory_indices_table ..... 158.39ms DONE
+  2023_05_26_213105_create_wishlist_items_table ................ 169.92ms DONE
+  2023_05_26_213120_create_compare_items_table ................. 118.23ms DONE
+  2023_06_27_163529_rename_product_review_images_to_product_review_attachments  115.94ms DONE
+  2023_07_06_140013_add_logo_path_column_to_locales ............. 50.08ms DONE
+  2023_07_10_184256_create_theme_customizations_table ........... 71.29ms DONE
+  2023_07_12_181722_remove_home_page_and_footer_content_column_from_channel_translations_table  51.94ms DONE
+  2023_07_20_185324_add_column_column_in_attribute_groups_table . 45.02ms DONE
+  2023_07_25_145943_add_regex_column_in_attributes_table ........ 44.70ms DONE
+  2023_07_25_165945_drop_notes_column_from_customers_table ...... 44.39ms DONE
+  2023_07_25_171058_create_customer_notes_table ................. 70.08ms DONE
+  2023_07_31_125232_rename_image_and_category_banner_columns_from_categories_table  134.50ms DONE
+  2023_09_15_170053_create_theme_customization_translations_table  72.01ms DONE
+  2023_09_20_102031_add_default_value_column_in_attributes_table  47.78ms DONE
+  2023_09_20_102635_add_inventories_group_in_attribute_groups_table  3.62ms DONE
+  2023_09_26_155709_add_columns_to_currencies .................. 132.51ms DONE
+  2023_10_12_090446_add_tax_category_id_column_in_order_items_table  90.71ms DONE
+  2023_11_08_054614_add_code_column_in_attribute_groups_table ... 44.53ms DONE
+  2023_11_08_140116_create_search_terms_table ................... 63.29ms DONE
+  2023_11_09_162805_create_url_rewrites_table ................... 21.09ms DONE
+  2023_11_17_150401_create_search_synonyms_table ................ 21.66ms DONE
+  2023_12_11_054614_add_channel_id_column_in_product_price_indices_table  361.62ms DONE
+  2024_01_11_154640_create_imports_table ........................ 25.44ms DONE
+  2024_01_11_154741_create_import_batches_table ................. 66.71ms DONE
+  2024_01_19_170350_add_unique_id_column_in_product_attribute_values_table  88.96ms DONE
+  2024_01_19_170350_add_unique_id_column_in_product_customer_group_prices_table  101.22ms DONE
+  2024_01_22_170814_add_unique_index_in_mapping_tables ......... 438.97ms DONE
+  2024_02_26_153000_add_columns_to_addresses_table ............. 137.07ms DONE
+  2024_03_07_193421_rename_address1_column_in_addresses_table ... 90.45ms DONE
+  2024_04_16_144400_add_cart_id_column_in_cart_shipping_rates_table  84.44ms DONE
+  2024_04_19_102939_add_incl_tax_columns_in_orders_table ....... 373.70ms DONE
+  2024_04_19_135405_add_incl_tax_columns_in_cart_items_table ... 217.26ms DONE
+  2024_04_19_144641_add_incl_tax_columns_in_order_items_table .. 175.86ms DONE
+  2024_04_23_133154_add_incl_tax_columns_in_cart_table ......... 270.50ms DONE
+  2024_04_23_150945_add_incl_tax_columns_in_cart_shipping_rates_table  273.75ms DONE
+  2024_04_24_102939_add_incl_tax_columns_in_invoices_table ..... 270.97ms DONE
+  2024_04_24_102939_add_incl_tax_columns_in_refunds_table ...... 273.87ms DONE
+  2024_04_24_144641_add_incl_tax_columns_in_invoice_items_table  193.19ms DONE
+  2024_04_24_144641_add_incl_tax_columns_in_refund_items_table . 186.08ms DONE
+  2024_04_24_144641_add_incl_tax_columns_in_shipment_items_table  92.74ms DONE
+  2024_05_10_152848_create_saved_filters_table .................. 66.30ms DONE
+  2024_06_03_174128_create_product_channels_table .............. 178.60ms DONE
+  2024_06_04_130527_add_channel_id_column_in_customers_table .... 91.80ms DONE
+  2024_06_04_130600_make_email_unique_per_channel ............... 93.33ms DONE
+  2024_06_13_184426_add_theme_column_into_theme_customizations_table  48.47ms DONE
+  2024_07_17_172645_add_additional_column_to_sitemaps_table ..... 43.29ms DONE
+  2024_10_11_135010_create_product_customizable_options_table ... 64.11ms DONE
+  2024_10_11_135110_create_product_customizable_option_translations_table  114.87ms DONE
+  2024_10_11_135228_create_product_customizable_option_prices_table  66.52ms DONE
+  2025_05_07_121250_update_total_weight_columns_in_shipments_and_weight_shipment_items_tables  93.36ms DONE
+  2025_09_05_000100_add_indexes_to_channels_tables ............. 133.90ms DONE
+  2025_09_05_000200_add_indexes_to_product_relation_tables ...... 89.30ms DONE
+  2025_09_05_000300_add_indexes_to_product_media_and_attributes  244.36ms DONE
+  2025_09_05_000400_add_indexes_to_attributes_and_product_types . 44.31ms DONE
+  2025_09_05_000500_add_indexes_to_product_grouped_products_and_product_bundle_option_products  96.39ms DONE
+  2025_09_05_000500_add_indexes_to_url_rewrites_and_visits ...... 50.56ms DONE
+  2025_09_11_140301_add_two_factor_to_admins ................... 178.22ms DONE
+  2025_11_14_173810_create_rma_statuses_table ................... 21.36ms DONE
+  2025_11_14_173812_create_rma_table ........................... 118.73ms DONE
+  2025_11_14_173906_create_rma_reasons_table .................... 26.70ms DONE
+  2025_11_14_173959_create_rma_items_table ..................... 213.40ms DONE
+  2025_11_14_174030_create_rma_images_table ..................... 68.67ms DONE
+  2025_11_14_174059_create_rma_messages_table ................... 65.01ms DONE
+  2025_11_14_174134_create_rma_reason_resolutions_table ......... 68.07ms DONE
+  2025_11_14_174205_create_rma_rules_table ...................... 22.30ms DONE
+  2025_11_14_174355_create_rma_custom_fields_table .............. 65.95ms DONE
+  2025_11_14_174426_create_rma_custom_field_options_table ....... 72.62ms DONE
+  2025_11_14_174509_create_rma_additional_fields_table ......... 108.58ms DONE
+  2026_02_03_151924_create_sessions_table ...................... 117.15ms DONE
+  2026_02_03_151925_create_cache_table .......................... 42.98ms DONE
+  2026_02_11_095547_add_rma_return_period_to_order_items_table .. 46.44ms DONE
+  2026_03_11_113926_create_agent_conversations_table ........... 232.41ms DONE
+  2026_03_23_104335_create_product_omnibus_prices_table ........ 153.57ms DONE
+  2026_04_09_120000_change_tax_category_id_fk_on_cart_items_to_null_on_delete  89.94ms DONE
+  2026_04_09_120100_change_tax_category_id_fk_on_order_items_to_null_on_delete  92.33ms DONE
+  2026_04_17_000001_add_booking_product_enhancements ........... 178.68ms DONE
+  2026_04_17_000002_add_allow_cancellation_snapshot_to_bookings . 43.99ms DONE
+  2026_05_27_114230_create_eu_withdrawals_table ................ 492.24ms DONE
+  2026_06_24_000000_rename_received_package_rma_status ........... 1.36ms DONE
+  2026_06_24_000001_rename_neutral_rma_statuses .................. 1.60ms DONE
+  2026_07_03_170000_create_sitemap_channels_table .............. 158.02ms DONE
+  2026_07_27_000001_add_image_source_to_imports_table ........... 91.88ms DONE
+  2026_08_10_000001_add_derived_columns_in_product_flat_table .. 283.10ms DONE
+  2026_08_13_000001_make_images_count_nullable_in_product_flat_table  45.41ms DONE
+  2026_08_15_000001_create_product_image_translations_table .... 111.61ms DONE
+  2026_08_15_000002_add_alt_text_columns_to_category_translations_table  94.67ms DONE
+  2026_08_15_000003_add_logo_alt_column_to_channel_translations_table  46.97ms DONE
+  2026_08_15_000004_add_swatch_alt_column_to_attribute_option_translations_table  46.97ms DONE
+  2026_08_15_000005_rename_theme_customizations_to_theme_sections  94.78ms DONE
+  2026_08_15_000006_move_theme_uploads_to_section_directory ..... 15.74ms DONE
+  2026_08_15_000007_add_draft_options_to_theme_section_translations_table  46.96ms DONE
+  2026_08_15_000008_make_options_nullable_on_theme_section_translations_table  49.37ms DONE
+  2026_08_19_000002_add_draft_columns_to_theme_sections_table ... 88.30ms DONE
+  2026_08_26_000001_move_relocated_core_config_codes ............. 1.47ms DONE
+  2026_08_26_000001_rename_linkedin_social_login_config_code ..... 0.81ms DONE
+  2026_08_27_000001_move_search_engine_config_codes .............. 2.77ms DONE
+  2026_09_04_000001_drop_duplicate_channel_pivot_indexes ........ 88.68ms DONE
+  2026_09_04_000002_drop_duplicate_attributes_code_index ........ 43.67ms DONE
+  2026_09_22_000001_replace_retired_magic_ai_models .............. 5.99ms DONE
+  2026_09_23_120000_add_two_factor_last_used_window_to_admins ... 42.87ms DONE
+  2026_09_23_180000_move_storage_into_plural_directories ........ 19.77ms DONE
+  2026_09_23_190000_drop_product_image_size_settings ............. 0.31ms DONE
+  2026_10_05_000001_make_copyright_content_channel_based ......... 2.29ms DONE
+  2026_10_14_000100_add_unique_index_to_search_terms_table ...... 52.76ms DONE
+  2026_10_25_000000_add_is_buy_now_to_cart_table ................ 47.25ms DONE
+

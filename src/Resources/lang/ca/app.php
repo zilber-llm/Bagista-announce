@@ -1,0 +1,56 @@
+<?php
+
+return [
+    'menu' => [
+        'title' => 'Anuncis',
+    ],
+    'admin' => [
+        'subject' => 'Assumpte',
+        'body' => 'Contingut',
+        'col-email' => 'Correu electrònic',
+        'col-date' => 'Data',
+        'save' => 'Desar',
+        'title' => 'Anuncis',
+        'heading' => 'Anuncis',
+        'transport-status' => 'Enviat significa acceptat pel transport de correu, sense garantir la recepció. Els canvis manuals només modifiquen el registre.',
+        'recipients' => 'Destinataris aptes: :count',
+        'subs-open' => 'Subscriptors',
+        'last-campaign' => 'Anuncis',
+        'send-btn' => 'Enviar (:count)',
+        'empty' => 'No hi ha destinataris aptes.',
+        'col-sent' => 'Enviat',
+        'confirmed' => 'Subscripció confirmada.',
+        'unsubscribed' => 'T’has donat de baixa.',
+        'subs-hint' => 'Enviat significa acceptat pel transport de correu, sense garantir la recepció. Els canvis manuals només modifiquen el registre.',
+        'saved' => 'Desar',
+        'active-campaign' => 'Ja hi ha una campanya activa per a aquest producte.',
+        'flash' => [
+            'sent' => 'Campanya a la cua: :count destinataris.',
+            'no-recipients' => 'No hi ha destinataris aptes.',
+        ],
+        'status' => [
+            'queued' => 'Pendent',
+            'sending' => 'Processant',
+            'done' => 'Completat',
+            'failed' => 'Error',
+        ],
+    ],
+    'shop' => [
+        'soon-badge' => 'Properament',
+        'soon-text' => 'Deixa el teu correu per rebre un avís de llançament.',
+        'soon-placeholder' => 'Correu electrònic',
+        'soon-button' => 'Avisa’m',
+        'check-email' => 'Comprova el correu per confirmar la subscripció.',
+        'confirmed' => 'Subscripció confirmada.',
+        'unsubscribed' => 'T’has donat de baixa.',
+        'unavailable' => 'Aquest producte no es pot comprar ni seguir.',
+        'soon-error' => 'Torna-ho a provar.',
+    ],
+    'mail' => [
+        'confirm-subject' => 'Confirma la subscripció',
+        'confirm-text' => 'Confirma només una subscripció que hagis sol·licitat. L’enllaç caduca en 48 hores.',
+        'confirm-button' => 'Confirmar subscripció',
+        'unsubscribe' => 'Donar-se de baixa',
+        'button' => 'Anuncis',
+    ],
+];

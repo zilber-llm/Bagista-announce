@@ -1,0 +1,9 @@
+  2026-12-17 23:15:47 Norea\Announce\Jobs\SendConfirmation ........... RUNNING
+  2026-12-17 23:15:47 Norea\Announce\Jobs\SendConfirmation ...... 35.36ms DONE
+  2026-12-17 23:15:47 Webkul\Admin\Mail\Order\CreatedNotification .... RUNNING
+  2026-12-17 23:15:47 Webkul\Admin\Mail\Order\CreatedNotification  27.08ms DONE
+  2026-12-17 23:15:47 Webkul\Product\Jobs\UpdateCreateInventoryIndex . RUNNING
+  2026-12-17 23:15:47 Webkul\Product\Jobs\UpdateCreateInventoryIndex  8.55ms DONE
+  2026-12-17 23:15:47 Webkul\Shop\Mail\Order\CreatedNotification ..... RUNNING
+  2026-12-17 23:15:47 Webkul\Shop\Mail\Order\CreatedNotification  12.34ms DONE
+  2026-12-17 23:15:50 Worker STOPPED Queue empty

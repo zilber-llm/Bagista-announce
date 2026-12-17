@@ -1,0 +1,56 @@
+<?php
+
+return [
+    'menu' => [
+        'title' => 'Anunțuri',
+    ],
+    'admin' => [
+        'subject' => 'Subject',
+        'body' => 'Content',
+        'col-email' => 'Email',
+        'col-date' => 'Dată',
+        'save' => 'Save',
+        'title' => 'Anunțuri',
+        'heading' => 'Anunțuri',
+        'transport-status' => 'Trimis înseamnă acceptat de transportul de e-mail, nu livrat în inbox. Modificările manuale schimbă doar înregistrarea.',
+        'recipients' => 'Destinatari eligibili: :count',
+        'subs-open' => 'Abonați',
+        'last-campaign' => 'Anunțuri',
+        'send-btn' => 'Send (:count)',
+        'empty' => 'Nu există destinatari eligibili.',
+        'col-sent' => 'Trimis',
+        'confirmed' => 'Abonare confirmată.',
+        'unsubscribed' => 'Te-ai dezabonat.',
+        'subs-hint' => 'Trimis înseamnă acceptat de transportul de e-mail, nu livrat în inbox. Modificările manuale schimbă doar înregistrarea.',
+        'saved' => 'Save',
+        'active-campaign' => 'Există deja o campanie activă pentru acest produs.',
+        'flash' => [
+            'sent' => 'Campanie în coadă: :count destinatari.',
+            'no-recipients' => 'Nu există destinatari eligibili.',
+        ],
+        'status' => [
+            'queued' => 'Pending',
+            'sending' => 'Processing',
+            'done' => 'Completed',
+            'failed' => 'Eșec',
+        ],
+    ],
+    'shop' => [
+        'soon-badge' => 'În curând',
+        'soon-text' => 'Lasă adresa de e-mail pentru un anunț la lansare.',
+        'soon-placeholder' => 'Email',
+        'soon-button' => 'Anunță-mă',
+        'check-email' => 'Verifică e-mailul pentru a confirma abonarea.',
+        'confirmed' => 'Abonare confirmată.',
+        'unsubscribed' => 'Te-ai dezabonat.',
+        'unavailable' => 'Acest produs nu este disponibil pentru abonare sau cumpărare.',
+        'soon-error' => 'Încearcă din nou.',
+    ],
+    'mail' => [
+        'confirm-subject' => 'Confirmă abonarea',
+        'confirm-text' => 'Confirmă doar o abonare solicitată de tine. Linkul expiră în 48 de ore.',
+        'confirm-button' => 'Confirmă abonarea',
+        'unsubscribe' => 'Dezabonare',
+        'button' => 'Anunțuri',
+    ],
+];

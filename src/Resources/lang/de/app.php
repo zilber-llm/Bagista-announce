@@ -1,0 +1,56 @@
+<?php
+
+return [
+    'menu' => [
+        'title' => 'Ankündigungen',
+    ],
+    'admin' => [
+        'subject' => 'Betreff',
+        'body' => 'Inhalt',
+        'col-email' => 'E-Mail',
+        'col-date' => 'Datum',
+        'save' => 'Speichern',
+        'title' => 'Ankündigungen',
+        'heading' => 'Ankündigungen',
+        'transport-status' => 'Gesendet bedeutet vom Mailtransport angenommen, nicht im Posteingang zugestellt. Manuelle Änderungen ändern nur den Eintrag.',
+        'recipients' => 'Berechtigte Empfänger: :count',
+        'subs-open' => 'Abonnenten',
+        'last-campaign' => 'Ankündigungen',
+        'send-btn' => 'Senden (:count)',
+        'empty' => 'Keine berechtigten Empfänger.',
+        'col-sent' => 'Gesendet',
+        'confirmed' => 'Abonnement bestätigt.',
+        'unsubscribed' => 'Sie haben sich abgemeldet.',
+        'subs-hint' => 'Gesendet bedeutet vom Mailtransport angenommen, nicht im Posteingang zugestellt. Manuelle Änderungen ändern nur den Eintrag.',
+        'saved' => 'Speichern',
+        'active-campaign' => 'Für dieses Produkt läuft bereits eine Kampagne.',
+        'flash' => [
+            'sent' => 'Kampagne eingereiht: :count Empfänger.',
+            'no-recipients' => 'Keine berechtigten Empfänger.',
+        ],
+        'status' => [
+            'queued' => 'Ausstehend',
+            'sending' => 'Bearbeitung',
+            'done' => 'Abgeschlossen',
+            'failed' => 'Fehlgeschlagen',
+        ],
+    ],
+    'shop' => [
+        'soon-badge' => 'Demnächst',
+        'soon-text' => 'Hinterlassen Sie Ihre E-Mail für eine Nachricht zum Verkaufsstart.',
+        'soon-placeholder' => 'E-Mail',
+        'soon-button' => 'Benachrichtigen',
+        'check-email' => 'Bestätigen Sie Ihr Abonnement per E-Mail.',
+        'confirmed' => 'Abonnement bestätigt.',
+        'unsubscribed' => 'Sie haben sich abgemeldet.',
+        'unavailable' => 'Dieses Produkt kann nicht abonniert oder gekauft werden.',
+        'soon-error' => 'Bitte erneut versuchen.',
+    ],
+    'mail' => [
+        'confirm-subject' => 'Abonnement bestätigen',
+        'confirm-text' => 'Bestätigen Sie nur ein selbst angefordertes Abonnement. Der Link läuft nach 48 Stunden ab.',
+        'confirm-button' => 'Abonnement bestätigen',
+        'unsubscribe' => 'Abmelden',
+        'button' => 'Ankündigungen',
+    ],
+];

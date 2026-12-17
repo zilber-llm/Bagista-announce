@@ -1,0 +1,11 @@
+
+   INFO  Rolling back migrations.  
+
+  2026_12_17_000005_secure_announcements ....................... 237.77ms DONE
+  2026_12_17_000004_repair_coming_soon_attribute ................. 0.02ms DONE
+  2024_01_01_000003_create_coming_soon_attribute ................. 0.02ms DONE
+  2024_01_01_000002_create_announce_campaigns_table ............. 25.37ms DONE
+  2024_01_01_000001_create_announce_subscribers_table ........... 24.13ms DONE
+
+PASS: table migrations removed package tables; attribute and values retained.
+PASS: explicit repository removal deleted only the attribute and its values; products and statuses unchanged.
