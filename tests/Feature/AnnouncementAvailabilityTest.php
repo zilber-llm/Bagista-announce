@@ -125,7 +125,7 @@ it('returns only requested storefront announcement flags and bounds the card sta
     DB::disableQueryLog();
 
     $route = 'shop.announce.card-status';
-    expect($card)->toContain('requestCardStatus', '/announce/card-status')
+    expect($card)->toContain('requestCardStatus', json_encode(route($route), JSON_THROW_ON_ERROR))
         ->and($catalogQueries)->toBeEmpty();
     $this->getJson(route($route, ['ids' => [$ordinary->id, $shown->id, $outsideChannel->id]]))
         ->assertOk()->assertExactJson(['coming_soon_ids' => [$shown->id]])
