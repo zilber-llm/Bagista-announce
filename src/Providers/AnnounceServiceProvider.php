@@ -57,12 +57,6 @@ class AnnounceServiceProvider extends ServiceProvider
 
         Event::listen('checkout.cart.add.before', fn ($productId) => app(ComingSoon::class)->guardCart((int) $productId));
 
-        Event::listen('checkout.cart.validate.items.before', function ($cart) {
-            foreach ($cart->all_items as $item) {
-                app(ComingSoon::class)->guardCart((int) $item->product_id);
-            }
-        });
-
         $this->app->booted(function () {
             View::prependNamespace('shop', __DIR__.'/../Resources/views/shop');
             View::getFinder()->flush();

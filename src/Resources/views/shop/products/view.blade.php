@@ -55,7 +55,7 @@
         {{ trim($product->meta_title) != "" ? $product->meta_title : $product->name }}
     </x-slot>
 
-    {!! view_render_event('bagisto.shop.products.view.before', ['product' => $product]) !!}
+    {!! view_render_event('bagisto.shop.products.view.before', ['product' => $product, 'announceNotifyInProductInformation' => true]) !!}
 
     <!-- Breadcrumbs -->
     @if ((core()->getConfigData('general.general.breadcrumbs.shop')))
@@ -68,9 +68,19 @@
     @endif
 
     <!-- Product Information Vue Component -->
-    <v-product>
-        <x-shop::shimmer.products.view />
-    </v-product>
+    @if ($announceComingSoon)
+        <section data-announce-product-information>
+    @endif
+        <v-product>
+            <x-shop::shimmer.products.view />
+        </v-product>
+
+        @if ($announceComingSoon)
+            <div class="container px-15 max-1180:px-4">
+                {!! view_render_event('norea.announce.shop.product-information', ['product' => $product]) !!}
+            </div>
+        </section>
+        @endif
 
     <!-- Information Section -->
     <div class="1180:mt-20">
