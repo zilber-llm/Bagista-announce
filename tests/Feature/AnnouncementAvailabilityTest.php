@@ -9,6 +9,8 @@ use Norea\Announce\Models\Subscriber;
 use Norea\Announce\Services\CampaignService;
 use Norea\Announce\Tests\TestCase;
 use Webkul\Attribute\Repositories\AttributeRepository;
+use Webkul\Theme\Facades\Themes;
+use Webkul\Theme\Themes as ThemeRegistry;
 
 uses(TestCase::class);
 
@@ -45,6 +47,8 @@ it('keeps an eligible inherited variant visible in the list and exact-product sc
 
     $subscriber = Subscriber::where('product_id', $child->id)->where('email', 'child@example.test')->firstOrFail();
     $this->loginAsAdminWithPermissions(['marketing.announcements']);
+    Themes::clearResolvedInstance(ThemeRegistry::class);
+    app()->forgetInstance(ThemeRegistry::class);
 
     $cards = $this->get(route('admin.marketing.announcements.index'))
         ->assertOk()->viewData('cards')->getCollection()->keyBy(fn ($card) => $card['product']->id);
