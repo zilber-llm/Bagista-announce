@@ -37,10 +37,23 @@ class AnnouncementProductRepository extends ProductRepository
     /** Load explicit product cards in one bounded query plus eager loads. */
     public function announcedPage(): LengthAwarePaginator
     {
+        $name = app(AttributeRepository::class)->findOneByField('code', 'name');
+        $channel = core()->getRequestedChannelCode();
+        $locale = core()->getRequestedLocaleCodeInRequestedChannel();
+
         return $this->announcedQuery()
-            ->with(['attribute_values', 'attribute_family'])
+            ->with('attribute_values')
             ->orderBy('id')
-            ->paginate(12);
+            ->paginate(12)
+            ->through(function ($product) use ($name, $channel, $locale) {
+                $value = $name && $product->attribute_values->isNotEmpty()
+                    ? $product->getCustomAttributeValueFor($name, $channel, $locale)
+                    : null;
+
+                $product->setAttribute('announce_display_name', $value ?: $product->sku);
+
+                return $product;
+            });
     }
 
     /** Return only products with the same visibility requirements as a storefront detail page. */
@@ -52,17 +65,26 @@ class AnnouncementProductRepository extends ProductRepository
 
         $channel = core()->getCurrentChannel();
         $locale = app()->getLocale();
+        $required = ['status', 'visible_individually', 'url_key'];
+        $attributes = app(AttributeRepository::class)->findWhereIn('code', $required)->keyBy('code');
 
         return $this->announcedQuery()
             ->whereKey($productIds)
             ->whereHas('channels', fn (Builder $channels) => $channels->whereKey($channel->id))
-            ->with(['attribute_values', 'attribute_family'])
+            ->with('attribute_values')
             ->get()
-            ->filter(function ($product) use ($channel, $locale) {
-                $attributes = $product->checkInLoadedFamilyAttributes()->keyBy('code');
+            ->filter(function ($product) use ($channel, $locale, $required, $attributes) {
+                if ($product->attribute_values->isEmpty()) {
+                    return false;
+                }
 
-                foreach (['status', 'visible_individually', 'url_key'] as $code) {
-                    if (! ($attribute = $attributes->get($code)) || ! $product->getCustomAttributeValueFor($attribute, $channel->code, $locale)) {
+                foreach ($required as $code) {
+                    $attribute = $attributes->get($code);
+
+                    if (
+                        ! $attribute
+                        || ! $product->getCustomAttributeValueFor($attribute, $channel->code, $locale)
+                    ) {
                         return false;
                     }
                 }

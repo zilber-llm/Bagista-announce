@@ -5,7 +5,7 @@
 
     @forelse ($cards as $card)
         <section class="my-4 rounded border p-4">
-            <h2 class="text-lg font-bold">{{ $card['product']->name ?: $card['product']->sku }}</h2>
+            <h2 class="text-lg font-bold">{{ $card['product']->announce_display_name }}</h2>
             <p>@lang('announce::app.admin.recipients', ['count' => $card['pending']])</p>
             <a class="text-blue-600" href="{{ route('admin.marketing.announcements.subscribers', $card['product']->id) }}">@lang('announce::app.admin.subs-open')</a>
             @if ($last = $card['last'])
