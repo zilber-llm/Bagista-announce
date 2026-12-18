@@ -5,9 +5,10 @@ export APP_ENV=testing APP_DEBUG=false APP_URL=http://localhost APP_LOCALE=en
 export DB_CONNECTION=mysql DB_HOST=release-db DB_PORT=3306 DB_DATABASE=announce_release DB_USERNAME=announce DB_PASSWORD=release-test-only
 export CACHE_STORE=array SESSION_DRIVER=array QUEUE_CONNECTION=database MAIL_MAILER=array RESPONSE_CACHE_DRIVER=array
 export COMPOSER_NO_INTERACTION=1
-mkdir -p /work/{core,candidate,legacy}
+mkdir -p /work/{core,candidate,legacy,prior}
 cp -R /inputs/candidate/. /work/candidate/
 cp -R /inputs/legacy/. /work/legacy/
+cp -R /inputs/prior/. /work/prior/
 if [[ -f /inputs/bagisto.tar.gz ]]; then
     archive=/inputs/bagisto.tar.gz
 else
@@ -42,7 +43,8 @@ select_package() {
     composer config --json repositories.announce "{\"type\":\"path\",\"url\":\"$dir\",\"options\":{\"symlink\":true,\"versions\":{\"norea/bagisto-announce\":\"$version\"}}}"
     composer require "norea/bagisto-announce:$version" --prefer-dist --no-progress --no-ansi
 }
-select_package /work/candidate 1.1.0
+candidate_version=$(php -r 'echo (require "/work/candidate/src/Resources/manifest.php")["version"];')
+select_package /work/candidate "$candidate_version"
 php /work/candidate/tests/Release/check-lock.php /work/upstream-lock.json "$PWD/composer.lock"
 composer check-platform-reqs --no-ansi
 php artisan migrate --force --no-ansi
@@ -88,9 +90,20 @@ php artisan optimize:clear --no-ansi
 php /work/candidate/tests/Release/verify.php removed
 php /work/candidate/tests/Release/check-lock.php /work/upstream-lock.json "$PWD/composer.lock"
 
+select_package /work/prior 1.1.0
+php artisan migrate --force --no-ansi
+php /work/candidate/tests/Release/verify-prior-upgrade.php seed
+select_package /work/candidate "$candidate_version"
+php artisan migrate --force --no-ansi
+php /work/candidate/tests/Release/verify-prior-upgrade.php check
+php /work/candidate/tests/Release/verify.php uninstall
+composer remove norea/bagisto-announce --no-progress --no-ansi
+php artisan optimize:clear --no-ansi
+php /work/candidate/tests/Release/verify.php removed
+
 select_package /work/legacy 1.0.0
 php /work/candidate/tests/Integration/legacy-fixture.php /work/legacy.json
-select_package /work/candidate 1.1.0
+select_package /work/candidate "$candidate_version"
 php /work/candidate/tests/Release/verify.php active-preflight
 php artisan migrate --force --no-ansi
 php /work/candidate/tests/Integration/verify-upgrade.php /work/legacy.json

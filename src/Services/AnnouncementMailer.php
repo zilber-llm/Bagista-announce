@@ -7,7 +7,11 @@ use Illuminate\Support\Facades\Mail;
 
 class AnnouncementMailer
 {
-    /** Send inside the worker and restore locale even if the transport fails. */
+    /**
+     * Send synchronously inside the worker and restore its previous locale.
+     *
+     * @throws \RuntimeException If the mail transport does not acknowledge the message.
+     */
     public function send(string $email, string $locale, Mailable $mail): void
     {
         $previous = app()->getLocale();
