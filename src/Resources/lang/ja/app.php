@@ -1,0 +1,56 @@
+<?php
+
+return [
+    'menu' => [
+        'title' => 'お知らせ',
+    ],
+    'admin' => [
+        'subject' => '件名',
+        'body' => 'コンテンツ',
+        'col-email' => 'メールアドレス',
+        'col-date' => '日付',
+        'save' => '保存',
+        'title' => 'お知らせ',
+        'heading' => 'お知らせ',
+        'transport-status' => '送信済みはメール転送システムが受け付けたことを示し、受信箱への配信を保証しません。手動変更は記録のみを変更します。',
+        'recipients' => '対象受信者：:count',
+        'subs-open' => '登録者',
+        'last-campaign' => 'お知らせ',
+        'send-btn' => '送信 (:count)',
+        'empty' => '対象の受信者はいません。',
+        'col-sent' => '送信済み',
+        'confirmed' => '登録を確認しました。',
+        'unsubscribed' => '登録を解除しました。',
+        'subs-hint' => '送信済みはメール転送システムが受け付けたことを示し、受信箱への配信を保証しません。手動変更は記録のみを変更します。',
+        'saved' => '保存',
+        'active-campaign' => 'この商品のキャンペーンは既に実行中です。',
+        'flash' => [
+            'sent' => 'キャンペーンをキューに追加：受信者 :count 人。',
+            'no-recipients' => '対象の受信者はいません。',
+        ],
+        'status' => [
+            'queued' => '保留中',
+            'sending' => '処理中',
+            'done' => '完了',
+            'failed' => '失敗',
+        ],
+    ],
+    'shop' => [
+        'soon-badge' => '近日公開',
+        'soon-text' => '発売のお知らせを受け取るメールアドレスを入力してください。',
+        'soon-placeholder' => 'メールアドレス',
+        'soon-button' => '通知を受け取る',
+        'check-email' => 'メールを確認して登録を確定してください。',
+        'confirmed' => '登録を確認しました。',
+        'unsubscribed' => '登録を解除しました。',
+        'unavailable' => 'この商品は通知登録や購入の対象ではありません。',
+        'soon-error' => 'もう一度お試しください。',
+    ],
+    'mail' => [
+        'confirm-subject' => '登録を確認してください',
+        'confirm-text' => 'ご自身が依頼した登録のみ確認してください。リンクの有効期限は48時間です。',
+        'confirm-button' => '登録を確認',
+        'unsubscribe' => '登録を解除',
+        'button' => 'お知らせ',
+    ],
+];

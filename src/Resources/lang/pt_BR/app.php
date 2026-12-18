@@ -1,0 +1,56 @@
+<?php
+
+return [
+    'menu' => [
+        'title' => 'Anúncios',
+    ],
+    'admin' => [
+        'subject' => 'Assunto',
+        'body' => 'Conteúdo',
+        'col-email' => 'Email',
+        'col-date' => 'Data',
+        'save' => 'Salvar',
+        'title' => 'Anúncios',
+        'heading' => 'Anúncios',
+        'transport-status' => 'Enviado significa aceito pelo transporte de e-mail, sem garantir a entrega na caixa de entrada. Alterações manuais mudam apenas o registro.',
+        'recipients' => 'Destinatários aptos: :count',
+        'subs-open' => 'Inscritos',
+        'last-campaign' => 'Anúncios',
+        'send-btn' => 'Enviar (:count)',
+        'empty' => 'Nenhum destinatário apto.',
+        'col-sent' => 'Enviado',
+        'confirmed' => 'Inscrição confirmada.',
+        'unsubscribed' => 'Inscrição cancelada.',
+        'subs-hint' => 'Enviado significa aceito pelo transporte de e-mail, sem garantir a entrega na caixa de entrada. Alterações manuais mudam apenas o registro.',
+        'saved' => 'Salvar',
+        'active-campaign' => 'Já existe uma campanha ativa para este produto.',
+        'flash' => [
+            'sent' => 'Campanha na fila: :count destinatários.',
+            'no-recipients' => 'Nenhum destinatário apto.',
+        ],
+        'status' => [
+            'queued' => 'Pendente',
+            'sending' => 'Processando',
+            'done' => 'Concluído',
+            'failed' => 'Falha',
+        ],
+    ],
+    'shop' => [
+        'soon-badge' => 'Em breve',
+        'soon-text' => 'Deixe seu e-mail para receber um aviso de lançamento.',
+        'soon-placeholder' => 'Email',
+        'soon-button' => 'Avise-me',
+        'check-email' => 'Verifique seu e-mail para confirmar a inscrição.',
+        'confirmed' => 'Inscrição confirmada.',
+        'unsubscribed' => 'Inscrição cancelada.',
+        'unavailable' => 'Este produto não está disponível para inscrição ou compra.',
+        'soon-error' => 'Tente novamente.',
+    ],
+    'mail' => [
+        'confirm-subject' => 'Confirme sua inscrição',
+        'confirm-text' => 'Confirme apenas uma inscrição solicitada por você. O link expira em 48 horas.',
+        'confirm-button' => 'Confirmar inscrição',
+        'unsubscribe' => 'Cancelar inscrição',
+        'button' => 'Anúncios',
+    ],
+];

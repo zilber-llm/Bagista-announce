@@ -1,0 +1,49 @@
+./composer.json has been updated
+Running composer update norea/bagisto-announce
+Loading composer repositories with package information
+Updating dependencies
+Lock file operations: 0 installs, 0 updates, 1 removal
+  - Removing norea/bagisto-announce (1.1.0)
+Writing lock file
+Installing dependencies from lock file (including require-dev)
+Package operations: 0 installs, 0 updates, 1 removal
+  - Removing norea/bagisto-announce (1.1.0)
+Generating optimized autoload files
+> Illuminate\Foundation\ComposerScripts::postAutoloadDump
+> @php artisan package:discover --ansi
+
+   INFO  Discovering packages.
+
+  astrotomic/laravel-translatable ....................................... DONE
+  bagisto/laravel-datafaker ............................................. DONE
+  barryvdh/laravel-debugbar ............................................. DONE
+  barryvdh/laravel-dompdf ............................................... DONE
+  diglactic/laravel-breadcrumbs ......................................... DONE
+  kalnoy/nestedset ...................................................... DONE
+  konekt/concord ........................................................ DONE
+  konekt/enum-eloquent .................................................. DONE
+  laravel/ai ............................................................ DONE
+  laravel/boost ......................................................... DONE
+  laravel/cashier ....................................................... DONE
+  laravel/mcp ........................................................... DONE
+  laravel/octane ........................................................ DONE
+  laravel/reverb ........................................................ DONE
+  laravel/roster ........................................................ DONE
+  laravel/sanctum ....................................................... DONE
+  laravel/tinker ........................................................ DONE
+  laravel/ui ............................................................ DONE
+  maatwebsite/excel ..................................................... DONE
+  nesbot/carbon ......................................................... DONE
+  nunomaduro/collision .................................................. DONE
+  nunomaduro/termwind ................................................... DONE
+  pestphp/pest-plugin-laravel ........................................... DONE
+  prettus/l5-repository ................................................. DONE
+  simplesoftwareio/simple-qrcode ........................................ DONE
+  spatie/laravel-responsecache .......................................... DONE
+  spatie/laravel-sitemap ................................................ DONE
+  stevebauman/purify .................................................... DONE
+
+134 packages you are using are looking for funding.
+Use the `composer fund` command to find out more!
+Found 145 security vulnerability advisories affecting 29 packages.
+Run "composer audit" for a full list of advisories.

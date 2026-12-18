@@ -1,27 +1,30 @@
 <?php
 
 return [
-
-    /*
-    |--------------------------------------------------------------------------
-    | Announcement attribute
-    |--------------------------------------------------------------------------
-    |
-    | The boolean product attribute that flags a product as an announcement
-    | ("coming soon"). It is created automatically by the package migration
-    | and mirrors the group placement of Bagisto's own "featured" attribute.
-    |
-    */
-    'attribute_code' => 'coming_soon',
-
-    /*
-    |--------------------------------------------------------------------------
-    | Sending batch size
-    |--------------------------------------------------------------------------
-    |
-    | Recipients are processed in chunks of this size when a campaign runs.
-    |
-    */
-    'chunk_size' => 50,
-
+    'attribute-code' => 'coming_soon',
+    'locales' => [
+        'ar' => 'قريبًا',
+        'bn' => 'শীঘ্রই আসছে',
+        'ca' => 'Properament',
+        'de' => 'Demnächst',
+        'en' => 'Coming soon',
+        'es' => 'Próximamente',
+        'fa' => 'به‌زودی',
+        'fr' => 'Bientôt disponible',
+        'he' => 'בקרוב',
+        'hi_IN' => 'जल्द आ रहा है',
+        'id' => 'Segera hadir',
+        'it' => 'Prossimamente',
+        'ja' => '近日公開',
+        'nl' => 'Binnenkort beschikbaar',
+        'pl' => 'Wkrótce',
+        'pt_BR' => 'Em breve',
+        'ro' => 'În curând',
+        'ru' => 'Скоро в продаже',
+        'sin' => 'ළඟදීම',
+        'sw' => 'Inakuja hivi karibuni',
+        'tr' => 'Yakında',
+        'uk' => 'Незабаром у продажу',
+        'zh_CN' => '即将推出',
+    ],
 ];

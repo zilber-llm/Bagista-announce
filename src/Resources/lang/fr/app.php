@@ -1,0 +1,56 @@
+<?php
+
+return [
+    'menu' => [
+        'title' => 'Annonces',
+    ],
+    'admin' => [
+        'subject' => 'Sujet',
+        'body' => 'Contenu',
+        'col-email' => 'Email',
+        'col-date' => 'Date',
+        'save' => 'Enregistrer',
+        'title' => 'Annonces',
+        'heading' => 'Annonces',
+        'transport-status' => 'Envoyé signifie accepté par le transport de messagerie, sans garantir la réception. Une modification manuelle change seulement le statut.',
+        'recipients' => 'Destinataires admissibles : :count',
+        'subs-open' => 'Abonnés',
+        'last-campaign' => 'Annonces',
+        'send-btn' => 'Envoyer (:count)',
+        'empty' => 'Aucun destinataire admissible.',
+        'col-sent' => 'Envoyé',
+        'confirmed' => 'Inscription confirmée.',
+        'unsubscribed' => 'Vous êtes désinscrit.',
+        'subs-hint' => 'Envoyé signifie accepté par le transport de messagerie, sans garantir la réception. Une modification manuelle change seulement le statut.',
+        'saved' => 'Enregistrer',
+        'active-campaign' => 'Une campagne est déjà active pour ce produit.',
+        'flash' => [
+            'sent' => 'Campagne en attente : :count destinataires.',
+            'no-recipients' => 'Aucun destinataire admissible.',
+        ],
+        'status' => [
+            'queued' => 'En attente',
+            'sending' => 'En traitement',
+            'done' => 'Terminée',
+            'failed' => 'Échec',
+        ],
+    ],
+    'shop' => [
+        'soon-badge' => 'Bientôt disponible',
+        'soon-text' => 'Laissez votre adresse e-mail pour recevoir une annonce de lancement.',
+        'soon-placeholder' => 'Email',
+        'soon-button' => 'Me prévenir',
+        'check-email' => 'Consultez votre messagerie pour confirmer votre inscription.',
+        'confirmed' => 'Inscription confirmée.',
+        'unsubscribed' => 'Vous êtes désinscrit.',
+        'unavailable' => 'Ce produit ne peut être ni acheté ni suivi.',
+        'soon-error' => 'Veuillez réessayer.',
+    ],
+    'mail' => [
+        'confirm-subject' => 'Confirmez votre inscription',
+        'confirm-text' => 'Confirmez uniquement une inscription que vous avez demandée. Ce lien expire dans 48 heures.',
+        'confirm-button' => 'Confirmer',
+        'unsubscribe' => 'Se désinscrire',
+        'button' => 'Annonces',
+    ],
+];

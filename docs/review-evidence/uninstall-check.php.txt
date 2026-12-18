@@ -1,0 +1,23 @@
+<?php
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Artisan;
+try {
+require '/path/to/extension/tests/Integration/bootstrap.php';
+if(config('database.connections.mysql.database')!=='announce_uninstall')throw new RuntimeException('Wrong database');
+$products=DB::table('products')->orderBy('id')->get()->toArray();
+$statuses=DB::table('product_attribute_values')->whereIn('attribute_id',DB::table('attributes')->where('code','status')->select('id'))->orderBy('id')->get()->toArray();
+Artisan::call('down');
+$code=Artisan::call('migrate:rollback',['--step'=>5,'--path'=>['/path/to/extension/src/Database/Migrations'],'--realpath'=>true,'--force'=>true]);
+echo Artisan::output();
+if($code!==0 || Schema::hasTable('announce_subscribers') || Schema::hasTable('announce_campaigns') || Schema::hasTable('announce_deliveries'))throw new RuntimeException('Package table rollback failed');
+$repo=app(Webkul\Attribute\Repositories\AttributeRepository::class);
+$attribute=$repo->findOneByField('code','coming_soon');
+if(!$attribute || DB::table('product_attribute_values')->where('attribute_id',$attribute->id)->count()===0)throw new RuntimeException('Conservative rollback lost attribute values');
+echo 'PASS: table migrations removed package tables; attribute and values retained.'.PHP_EOL;
+$repo->delete($attribute->id);
+if(DB::table('attributes')->where('code','coming_soon')->exists() || DB::table('product_attribute_values')->where('attribute_id',$attribute->id)->exists())throw new RuntimeException('Explicit attribute removal failed');
+if(json_encode($products)!==json_encode(DB::table('products')->orderBy('id')->get()->toArray()) || json_encode($statuses)!==json_encode(DB::table('product_attribute_values')->whereIn('attribute_id',DB::table('attributes')->where('code','status')->select('id'))->orderBy('id')->get()->toArray()))throw new RuntimeException('Products or statuses changed');
+echo 'PASS: explicit repository removal deleted only the attribute and its values; products and statuses unchanged.'.PHP_EOL;
+Artisan::call('up');
+} catch (Throwable $exception) { fwrite(STDERR, $exception->getMessage().PHP_EOL); exit(1); }

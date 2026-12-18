@@ -1,0 +1,56 @@
+<?php
+
+return [
+    'menu' => [
+        'title' => 'Duyurular',
+    ],
+    'admin' => [
+        'subject' => 'Konu',
+        'body' => 'İçerik',
+        'col-email' => 'E-posta',
+        'col-date' => 'Tarih',
+        'save' => 'Kaydet',
+        'title' => 'Duyurular',
+        'heading' => 'Duyurular',
+        'transport-status' => 'Gönderildi, posta aktarımının kabul ettiği anlamına gelir; gelen kutusuna teslimi garanti etmez. Elle değişiklikler yalnızca kaydı değiştirir.',
+        'recipients' => 'Uygun alıcılar: :count',
+        'subs-open' => 'Aboneler',
+        'last-campaign' => 'Duyurular',
+        'send-btn' => 'Gönder (:count)',
+        'empty' => 'Uygun alıcı yok.',
+        'col-sent' => 'Gönderildi',
+        'confirmed' => 'Abonelik onaylandı.',
+        'unsubscribed' => 'Abonelikten çıktınız.',
+        'subs-hint' => 'Gönderildi, posta aktarımının kabul ettiği anlamına gelir; gelen kutusuna teslimi garanti etmez. Elle değişiklikler yalnızca kaydı değiştirir.',
+        'saved' => 'Kaydet',
+        'active-campaign' => 'Bu ürün için zaten etkin bir kampanya var.',
+        'flash' => [
+            'sent' => 'Kampanya sırada: :count alıcı.',
+            'no-recipients' => 'Uygun alıcı yok.',
+        ],
+        'status' => [
+            'queued' => 'Bekliyor',
+            'sending' => 'İşleniyor',
+            'done' => 'Tamamlandı',
+            'failed' => 'Başarısız',
+        ],
+    ],
+    'shop' => [
+        'soon-badge' => 'Yakında',
+        'soon-text' => 'Satışa çıkış duyurusu için e-posta adresinizi bırakın.',
+        'soon-placeholder' => 'E-posta',
+        'soon-button' => 'Bana bildir',
+        'check-email' => 'Aboneliği onaylamak için e-postanızı kontrol edin.',
+        'confirmed' => 'Abonelik onaylandı.',
+        'unsubscribed' => 'Abonelikten çıktınız.',
+        'unavailable' => 'Bu ürün abonelik veya satın alma için uygun değil.',
+        'soon-error' => 'Lütfen tekrar deneyin.',
+    ],
+    'mail' => [
+        'confirm-subject' => 'Aboneliğinizi onaylayın',
+        'confirm-text' => 'Yalnızca sizin istediğiniz aboneliği onaylayın. Bağlantı 48 saat sonra sona erer.',
+        'confirm-button' => 'Aboneliği onayla',
+        'unsubscribe' => 'Abonelikten çık',
+        'button' => 'Duyurular',
+    ],
+];

@@ -1,0 +1,7 @@
+{
+  "total_messages": 5,
+  "retry_messages": 1,
+  "recipient": "worker-retry@example.test",
+  "polish_unsubscribe": true,
+  "unsubscribe_links": 1
+}

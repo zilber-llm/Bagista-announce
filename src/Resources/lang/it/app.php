@@ -1,0 +1,56 @@
+<?php
+
+return [
+    'menu' => [
+        'title' => 'Annunci',
+    ],
+    'admin' => [
+        'subject' => 'Oggetto',
+        'body' => 'Contenuto',
+        'col-email' => 'Email',
+        'col-date' => 'Data',
+        'save' => 'Salva',
+        'title' => 'Annunci',
+        'heading' => 'Annunci',
+        'transport-status' => 'Inviato significa accettato dal trasporto di posta, non consegnato nella casella. Le modifiche manuali cambiano solo il registro.',
+        'recipients' => 'Destinatari idonei: :count',
+        'subs-open' => 'Iscritti',
+        'last-campaign' => 'Annunci',
+        'send-btn' => 'Invia (:count)',
+        'empty' => 'Nessun destinatario idoneo.',
+        'col-sent' => 'Inviato',
+        'confirmed' => 'Sottoscrizione confermata.',
+        'unsubscribed' => 'Sottoscrizione annullata.',
+        'subs-hint' => 'Inviato significa accettato dal trasporto di posta, non consegnato nella casella. Le modifiche manuali cambiano solo il registro.',
+        'saved' => 'Salva',
+        'active-campaign' => 'Una campagna è già attiva per questo prodotto.',
+        'flash' => [
+            'sent' => 'Campagna in coda: :count destinatari.',
+            'no-recipients' => 'Nessun destinatario idoneo.',
+        ],
+        'status' => [
+            'queued' => 'In Attesa',
+            'sending' => 'In Elaborazione',
+            'done' => 'Completato',
+            'failed' => 'Errore',
+        ],
+    ],
+    'shop' => [
+        'soon-badge' => 'Prossimamente',
+        'soon-text' => 'Lascia la tua email per ricevere un annuncio al lancio.',
+        'soon-placeholder' => 'Email',
+        'soon-button' => 'Avvisami',
+        'check-email' => 'Controlla la posta per confermare la sottoscrizione.',
+        'confirmed' => 'Sottoscrizione confermata.',
+        'unsubscribed' => 'Sottoscrizione annullata.',
+        'unavailable' => 'Questo prodotto non è disponibile per sottoscrizioni o acquisti.',
+        'soon-error' => 'Riprova.',
+    ],
+    'mail' => [
+        'confirm-subject' => 'Conferma la sottoscrizione',
+        'confirm-text' => 'Conferma solo una sottoscrizione richiesta da te. Il link scade tra 48 ore.',
+        'confirm-button' => 'Conferma',
+        'unsubscribe' => 'Annulla sottoscrizione',
+        'button' => 'Annunci',
+    ],
+];

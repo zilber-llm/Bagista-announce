@@ -1,0 +1,7 @@
+Loading composer repositories with package information
+Updating dependencies
+Your requirements could not be resolved to an installable set of packages.
+
+  Problem 1
+    - Root composer.json requires norea/bagisto-announce 1.1.0 -> satisfiable by norea/bagisto-announce[1.1.0].
+    - norea/bagisto-announce 1.1.0 requires bagisto/bagisto >=2.5.1 <2.5.2 -> satisfiable by bagisto/bagisto[v2.5.1] from composer repo (https://repo.packagist.org) but bagisto/bagisto 1.0.0+no-version-set is the root package and cannot be modified. See https://getcomposer.org/dep-on-root for details and assistance.
