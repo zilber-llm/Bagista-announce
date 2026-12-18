@@ -4,9 +4,9 @@ namespace Norea\Announce\Mail;
 
 use Illuminate\Mail\Mailable;
 
-/** A synchronous mailable: the campaign job owns queuing and transport status. */
 class ProductReleasedMail extends Mailable
 {
+    /** The campaign worker passes the product and signed recipient-specific unsubscribe URL. */
     public function __construct(
         public $product,
         public string $subjectText,

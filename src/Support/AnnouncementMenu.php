@@ -7,11 +7,12 @@ use Illuminate\Support\Str;
 use Webkul\Core\Menu;
 use Webkul\Core\Menu\MenuItem;
 
-/** Supply structural parents when a role grants only the announcement leaf. */
 class AnnouncementMenu extends Menu
 {
+    /** Null defers to Bagisto; an empty key means the current route matches no granted menu item. */
     protected ?string $announcementCurrentKey = null;
 
+    /** Include structural parents without granting their routes to leaf-only roles. */
     public function getItems(?string $area = null): Collection
     {
         $this->announcementCurrentKey = null;
