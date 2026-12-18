@@ -17,6 +17,8 @@ class AnnounceServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->register(EventServiceProvider::class);
+
         $this->app->bind(Cart::class, AnnouncementCart::class);
         $this->app->bind(Menu::class, AnnouncementMenu::class);
 
@@ -61,22 +63,15 @@ class AnnounceServiceProvider extends ServiceProvider
             }
         });
 
-        View::composer('shop::products.view', function ($view) {
-            $product = $view->getData()['product'] ?? null;
-
-            if ($product && themes()->current()?->code === 'default' && app(ComingSoon::class)->enabled($product->id)) {
-                $view->setPath(__DIR__.'/../Resources/views/shop/product.blade.php');
-            }
-        });
-
-        View::composer('shop::components.products.card', function ($view) {
-            if (themes()->current()?->code === 'default') {
-                $view->with('comingSoonIds', app(ComingSoon::class)->productIds());
-                $view->setPath(__DIR__.'/../Resources/views/shop/card.blade.php');
-            }
+        $this->app->booted(function () {
+            View::prependNamespace('shop', __DIR__.'/../Resources/views/shop');
+            View::getFinder()->flush();
         });
 
         $this->publishes([__DIR__.'/../Config/announce.php' => config_path('announce.php')], 'announce-config');
-        $this->publishes([__DIR__.'/../Resources/views' => resource_path('views/vendor/announce')], 'announce-views');
+        $this->publishes([
+            __DIR__.'/../Resources/views/components' => resource_path('views/vendor/announce/components'),
+            __DIR__.'/../Resources/views/storefront' => resource_path('views/vendor/announce/storefront'),
+        ], 'announce-views');
     }
 }

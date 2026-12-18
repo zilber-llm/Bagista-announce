@@ -1,6 +1,5 @@
 
-   INFO  Running migrations.  
+   INFO  Running migrations.
 
   2026_12_17_000004_repair_coming_soon_attribute ................ 18.13ms DONE
   2026_12_17_000005_secure_announcements ....................... 508.74ms DONE
-

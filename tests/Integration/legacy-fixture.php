@@ -22,7 +22,19 @@ $loader->addPsr4('Norea\\Announce\\', $legacy.'/src');
 $loader->register(true);
 $app = require $root.'/bootstrap/app.php';
 $kernel = $app->make(Kernel::class);
-$kernel->bootstrap();
+$fail = static function (Throwable $exception): never {
+    fwrite(STDERR, $exception::class.': '.$exception->getMessage().PHP_EOL);
+    exit(1);
+};
+
+try {
+    $kernel->bootstrap();
+} catch (Throwable $exception) {
+    $fail($exception);
+}
+
+// Laravel renders console exceptions but may otherwise let a standalone PHP script exit 0.
+set_exception_handler($fail);
 
 if (! app()->environment('testing') || ! str_starts_with(config('database.connections.mysql.database'), 'announce_')) {
     throw new RuntimeException('Only a testing announce_* database may be used.');

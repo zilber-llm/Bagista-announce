@@ -10,7 +10,9 @@ if (DB::table('announce_campaigns')->whereNotNull('active_product_id')->exists()
     throw new RuntimeException('Drain test campaigns before this destructive schema test.');
 }
 
-Artisan::call('migrate:rollback', ['--step' => 1, '--force' => true]);
+if (Artisan::call('migrate:rollback', ['--step' => 1, '--force' => true]) !== 0) {
+    throw new RuntimeException(Artisan::output());
+}
 $id = DB::table('announce_subscribers')->insertGetId([
     'product_id' => 2147483647, 'email' => 'orphan@example.test', 'created_at' => now(), 'updated_at' => now(),
 ]);
@@ -32,5 +34,7 @@ try {
     echo 'PASS: orphan row blocked migration before schema changes; row was preserved.'.PHP_EOL;
 } finally {
     DB::table('announce_subscribers')->where('id', $id)->delete();
-    Artisan::call('migrate', ['--force' => true]);
+    if (Artisan::call('migrate', ['--force' => true]) !== 0) {
+        throw new RuntimeException(Artisan::output());
+    }
 }

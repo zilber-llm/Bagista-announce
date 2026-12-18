@@ -12,7 +12,7 @@ Generating optimized autoload files
 > Illuminate\Foundation\ComposerScripts::postAutoloadDump
 > @php artisan package:discover --ansi
 
-   INFO  Discovering packages.  
+   INFO  Discovering packages.
 
   astrotomic/laravel-translatable ....................................... DONE
   bagisto/laravel-datafaker ............................................. DONE

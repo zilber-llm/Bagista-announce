@@ -1,8 +1,8 @@
 # Changelog
 
-## 1.1.0-dev — unreleased
+## 1.1.0
 
-Status: work in progress. This version has not been published or tagged.
+See the [release notes](docs/releases/1.1.0.md) for the merchant-facing changes and upgrade guidance.
 
 - Repair the Coming Soon attribute while preserving existing product values.
 - Integrate Notify Me with the standard Bagisto 2.5.1 product page and catalog cards.
@@ -12,9 +12,9 @@ Status: work in progress. This version has not been published or tagged.
 - Adopt Bagisto ACL, Concord, repository, form and DataGrid conventions.
 - Include all 23 supported locales and feature/integration test evidence.
 
-Validation: 24 feature tests, 1969 assertions; Pint, PHP syntax checks and Composer validation passed. Clean installation, upgrade, rollback, removal, browser checkout and SMTP failure/retry were checked on disposable hosts.
+Validation: [25 feature tests and 1,978 assertions](docs/review-evidence/release-lifecycle-2026-12-18.md), plus clean install, uninstall, upgrade from 1.0.0, rollback/reapply, negative migration checks, worker retries after SMTP refusal, Composer validation, PHP lint and Pint. The [storefront retest](docs/review-evidence/marketplace-follow-up-2026-12-18.md) also covers browser interaction.
 
-Pending release decision: agree with Bagisto on the host-version constraint. Requiring the root `bagisto/bagisto` package directly fails for ordinary installations without Git version metadata; the working implementation uses declared compatibility metadata and a runtime check.
+Marketplace clarification: the supported host version is declared in package metadata and enforced at runtime. The two storefront overrides use the shop namespace; Notify Me uses a render event.
 
 ## 1.0.0
 

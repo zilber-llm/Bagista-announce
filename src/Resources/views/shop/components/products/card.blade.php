@@ -1,3 +1,5 @@
+@php($announceComingSoonIds = app(\Norea\Announce\Services\ComingSoon::class)->productIds())
+
 <v-product-card
     {{ $attributes }}
     :product="product"
@@ -153,7 +155,7 @@
                             class="secondary-button w-full max-w-full p-2.5 text-sm font-medium max-sm:rounded-xl max-sm:p-2"
                             :disabled="! product.is_saleable || isAddingToCart"
                             v-if="! isComingSoon"
-                        @click="addToCart()"
+                            @click="addToCart()"
                         >
                             @lang('shop::app.components.products.card.add-to-cart')
                         </button>
@@ -358,7 +360,7 @@
 
             computed: {
                 isComingSoon() {
-                    return @json($comingSoonIds).includes(Number(this.product.id));
+                    return @json($announceComingSoonIds).includes(Number(this.product.id));
                 },
             },
 

@@ -124,5 +124,8 @@ it('replaces purchase controls on the standard theme while preserving enabled Bu
     preg_match('/<script[^>]+id="v-product-template"[^>]*>(.*?)<\/script>/s', $normal, $normalTemplate);
     preg_match('/<script[^>]+id="v-product-template"[^>]*>(.*?)<\/script>/s', $coming, $comingTemplate);
     expect($normalTemplate[1])->toContain('Add To Cart')->toContain('Buy Now');
-    expect($comingTemplate[1])->toContain('v-announce-notify')->not->toContain('Add To Cart')->not->toContain('Buy Now');
+    expect($normal)->not->toContain('<v-announce-notify ');
+    expect(substr_count($coming, '<v-announce-notify '))->toBe(1);
+    expect($comingTemplate[1])->not->toContain('Add To Cart')->not->toContain('Buy Now')->not->toContain('v-announce-notify');
+    expect(view('shop::components.products.card')->getPath())->toEndWith('/src/Resources/views/shop/components/products/card.blade.php');
 });

@@ -1,6 +1,6 @@
 # Evidence index
 
-Outputs were captured on the disposable local hosts described in [the review report](../marketplace-review.md). ANSI colour codes were removed and local extension paths normalized to `/path/to/extension`; application outcomes are retained. Empty `diff-check.log` means the check succeeded.
+See the [automated release gate](release-lifecycle-2026-12-18.md) and the [18 December retest](marketplace-follow-up-2026-12-18.md) for the updated Marketplace candidate. The earlier outputs below were captured on the disposable local hosts described in [the review report](../marketplace-review.md). ANSI colour codes and trailing display whitespace were removed and local extension paths normalized to `/path/to/extension`; application outcomes are retained. Empty `diff-check.log` means the check succeeded.
 
 - `pest.log`, `pint-check.log`, `php-lint.log`, `composer-validate.log`, `diff-check.log`: final checks.
 - `composer-root-probe.log`: expected failure when the extension requires the root Bagisto version; `composer-runtime-guard-probe.log`: successful resolution with the current alternative.

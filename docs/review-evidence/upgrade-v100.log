@@ -1,8 +1,7 @@
 Legacy provider: /private/tmp/announce-v100/src/Providers/AnnounceServiceProvider.php
 
-   INFO  Running migrations.  
+   INFO  Running migrations.
 
   2024_01_01_000001_create_announce_subscribers_table .......... 113.66ms DONE
   2024_01_01_000002_create_announce_campaigns_table ............. 68.21ms DONE
   2024_01_01_000003_create_coming_soon_attribute ................. 1.94ms DONE
-

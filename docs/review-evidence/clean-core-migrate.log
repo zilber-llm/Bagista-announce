@@ -1,9 +1,9 @@
 
-   INFO  Preparing database.  
+   INFO  Preparing database.
 
   Creating migration table ...................................... 27.27ms DONE
 
-   INFO  Running migrations.  
+   INFO  Running migrations.
 
   2014_10_12_000000_create_users_table .......................... 61.84ms DONE
   2014_10_12_100000_create_admin_password_resets_table .......... 61.26ms DONE
@@ -215,4 +215,3 @@
   2026_10_05_000001_make_copyright_content_channel_based ......... 2.29ms DONE
   2026_10_14_000100_add_unique_index_to_search_terms_table ...... 52.76ms DONE
   2026_10_25_000000_add_is_buy_now_to_cart_table ................ 47.25ms DONE
-

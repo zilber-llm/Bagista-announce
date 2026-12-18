@@ -2,11 +2,16 @@
 
 Coming-soon products, confirmed email subscriptions and queued release announcements for Bagisto. Composer package: **`norea/bagisto-announce`** (MIT).
 
-Working version: **1.1.0-dev**, branch **`wip/1.1.0`**. This is an **unreleased Marketplace review candidate**. No new release or tag has been published. See [the review report](docs/marketplace-review.md) for measured results and remaining review decisions.
+This README covers **1.1.0**.
+
+- [Store owner guide](docs/store-owner-guide.md): installation, daily workflow and upgrades.
+- [Release notes](docs/releases/1.1.0.md): changes and compatibility.
+- [Automated tests](docs/automated-tests.md): how to run them, what they cover and what was verified.
+- [Marketplace checklist](docs/marketplace-checklist.md): review traceability.
 
 ## Compatibility
 
-- PHP **8.4+** (`^8.4`), Laravel **13** (`^13.0`). Tested with PHP 8.4.28 and Laravel 13.39.0.
+- PHP **8.4+** (`^8.4`), Laravel **13** (`^13.0`). Tested with PHP 8.4.29 and Laravel 13.39.0.
 - Supported Bagisto range: **`>=2.5.1 <2.5.2`**. Only **2.5.1** has been tested. The same range is recorded in `composer.json` under `extra.bagisto`; the provider refuses other host versions.
 - Automatic storefront integration supports Bagisto 2.5.1's **standard default theme**. Custom themes require an integration review.
 - A transactional MySQL/MariaDB database and a persistent asynchronous queue. Use the same database connection for Bagisto products and the announcement tables.
@@ -15,23 +20,38 @@ Working version: **1.1.0-dev**, branch **`wip/1.1.0`**. This is an **unreleased 
 
 A normal Bagisto installation without Git metadata can have Composer root version `1.0.0+no-version-set`. A dependency on `bagisto/bagisto >=2.5.1 <2.5.2` then fails because Composer cannot replace the root package. This was reproduced using the actual 2.5.1 root manifest, without `COMPOSER_ROOT_VERSION` or an edited root version. See [Composer's explanation](https://getcomposer.org/dep-on-root).
 
-The manifest requires PHP/Laravel/Concord, records the Bagisto range as metadata, and the package checks the actual host version at runtime. **Marketplace acceptance of this alternative must be agreed with Bagisto.** Do not use a fictitious `provide`, `replace`, a wildcard host dependency or a forced root version to hide the failure.
+The manifest requires only PHP and Laravel, records the Bagisto range as metadata, and checks the actual host version at runtime. Bagisto 2.5.1 itself provides Concord. The Marketplace team accepted this compatibility approach in ticket #715665. Do not use a fictitious `provide`, `replace`, a wildcard host dependency or a forced root version to hide the failure.
 
 ## Installation
 
-Use an already installed and seeded Bagisto 2.5.1. The released `v1.0.0` on Packagist does **not** contain these fixes. For local review, add this checkout as a Composer path repository in a disposable Bagisto installation:
+Install and seed Bagisto **before** installing Announce. The extension adds a product attribute using the seeded Bagisto attribute family.
+
+Once tag `v1.1.0` is available on Packagist, use:
 
 ```bash
-composer config repositories.announce path /absolute/path/to/Bagista-announce
-composer require norea/bagisto-announce:dev-main
+composer require norea/bagisto-announce:^1.1
 php artisan migrate
 php artisan optimize:clear
 php artisan responsecache:clear
 ```
 
-A path repository may assign an explicit local review version using its `options.versions`; this versions the extension only, not the Bagisto root package. After an approved release, installation will use `composer require norea/bagisto-announce:^1.1`.
+To test an untagged checkout in a disposable Bagisto installation, register it as a path repository and assign the local extension version explicitly:
 
-No core edits, theme edits, manual Blade includes or CSRF exemptions are required. The package uses view composers to supply its version-specific product and catalog-card templates. Ordinary product detail pages use the original Bagisto view. Coming-soon pages omit prices, quantities, Add to Cart and Buy Now; catalog cards link to Notify Me. Price-offer structured data is omitted on coming-soon detail pages.
+```bash
+composer config --json repositories.announce-path '{"type":"path","url":"/absolute/path/to/Bagista-announce","options":{"symlink":true,"versions":{"norea/bagisto-announce":"1.1.0"}}}'
+composer require norea/bagisto-announce:1.1.0
+```
+
+Then run the same migration and cache-clear commands. The local version applies only to the extension, not to the Bagisto root package.
+
+No core edits, theme edits, manual Blade includes or CSRF exemptions are required. The package prepends its storefront view namespace and overrides exactly two Bagisto 2.5.1 views:
+
+- `shop::products.view` (`products/view.blade.php`).
+- `shop::components.products.card` (`components/products/card.blade.php`).
+
+Coming-soon pages omit prices, quantities, Add to Cart and Buy Now; catalog cards link to Notify Me. Price-offer structured data is omitted on coming-soon detail pages. The Notify Me form is added via the `bagisto.shop.products.view.before` render event, outside the cart form.
+
+A custom theme's own copies take precedence; if it omits the render event, add it to the theme to show Notify Me. The server-side cart and checkout guard still applies even when a theme renders its own buying controls. Other extensions overriding the same views can conflict; check the rendered storefront and reconcile competing overrides before deployment.
 
 The source templates and standard translated labels derive from Bagisto 2.5.1 (MIT); see [the retained upstream license](docs/BAGISTO-LICENSE). They must be reviewed against upstream before widening compatibility.
 
@@ -99,6 +119,14 @@ The attribute-create and metadata-repair migrations deliberately retain the attr
 For permanent removal, stop/drain workers, export the tables and attribute values, and decide which products should remain unavailable after the package's purchase guard is removed. Remove any old published partials or overrides. If the attribute must also be deleted, use Bagisto's attribute administration or `AttributeRepository::delete($id)` **only after exporting its values**; that deletion is intentionally not an automatic migration rollback. Finally remove the Composer package and clear caches. No uninstall operation bulk-updates product statuses.
 
 ## Tests
+
+Run the release checks from a Git checkout with the `v1.0.0` tag and Docker available:
+
+```bash
+bash tests/Release/run.sh
+```
+
+The runner starts an isolated PHP 8.4 container and MariaDB database, with no published ports or access to a shop database. It downloads the Bagisto 2.5.1 tag archive, checks the Composer lock, installs the candidate, runs Pest/Pint/PHP lint, tests an actual queue worker with a local SMTP failure and retry, uninstalls the extension, then installs 1.0.0 and verifies the upgrade, migration preflights and rollback/reapply. GitHub Actions uses the same command. No remote tests are triggered by running it locally.
 
 Feature tests follow Bagisto's Pest conventions and run against an installed, seeded disposable host. Database names must start with `announce_`; never use a real shop database. Install this package into that host and run its migrations first. `BAGISTO_ROOT` selects the test host; it is unrelated to Composer root-version resolution.
 

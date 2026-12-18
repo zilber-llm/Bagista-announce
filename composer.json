@@ -8,7 +8,6 @@
         "laravel",
         "ecommerce",
         "coming-soon",
-        "pre-order",
         "newsletter",
         "notify-me"
     ],
@@ -19,8 +18,7 @@
     ],
     "require": {
         "php": "^8.4",
-        "laravel/framework": "^13.0",
-        "konekt/concord": "^1.18"
+        "laravel/framework": "^13.0"
     },
     "autoload": {
         "psr-4": {

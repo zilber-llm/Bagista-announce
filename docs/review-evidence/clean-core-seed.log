@@ -1,96 +1,95 @@
 
-   INFO  Seeding database.  
+   INFO  Seeding database.
 
-  Webkul\Installer\Database\Seeders\DatabaseSeeder ................... RUNNING  
-  Webkul\Installer\Database\Seeders\Attribute\DatabaseSeeder ......... RUNNING  
-  Webkul\Installer\Database\Seeders\Attribute\AttributeTableSeeder ... RUNNING  
-  Webkul\Installer\Database\Seeders\Attribute\AttributeTableSeeder . 3 ms DONE  
+  Webkul\Installer\Database\Seeders\DatabaseSeeder ................... RUNNING
+  Webkul\Installer\Database\Seeders\Attribute\DatabaseSeeder ......... RUNNING
+  Webkul\Installer\Database\Seeders\Attribute\AttributeTableSeeder ... RUNNING
+  Webkul\Installer\Database\Seeders\Attribute\AttributeTableSeeder . 3 ms DONE
 
-  Webkul\Installer\Database\Seeders\Attribute\AttributeOptionTableSeeder  RUNNING  
-  Webkul\Installer\Database\Seeders\Attribute\AttributeOptionTableSeeder  1 ms DONE  
+  Webkul\Installer\Database\Seeders\Attribute\AttributeOptionTableSeeder  RUNNING
+  Webkul\Installer\Database\Seeders\Attribute\AttributeOptionTableSeeder  1 ms DONE
 
-  Webkul\Installer\Database\Seeders\Attribute\AttributeFamilyTableSeeder  RUNNING  
-  Webkul\Installer\Database\Seeders\Attribute\AttributeFamilyTableSeeder  0 ms DONE  
+  Webkul\Installer\Database\Seeders\Attribute\AttributeFamilyTableSeeder  RUNNING
+  Webkul\Installer\Database\Seeders\Attribute\AttributeFamilyTableSeeder  0 ms DONE
 
-  Webkul\Installer\Database\Seeders\Attribute\AttributeGroupTableSeeder  RUNNING  
-  Webkul\Installer\Database\Seeders\Attribute\AttributeGroupTableSeeder  1 ms DONE  
+  Webkul\Installer\Database\Seeders\Attribute\AttributeGroupTableSeeder  RUNNING
+  Webkul\Installer\Database\Seeders\Attribute\AttributeGroupTableSeeder  1 ms DONE
 
-  Webkul\Installer\Database\Seeders\Attribute\DatabaseSeeder ....... 7 ms DONE  
+  Webkul\Installer\Database\Seeders\Attribute\DatabaseSeeder ....... 7 ms DONE
 
-  Webkul\Installer\Database\Seeders\Customer\DatabaseSeeder .......... RUNNING  
-  Webkul\Installer\Database\Seeders\Customer\CustomerGroupTableSeeder  RUNNING  
-  Webkul\Installer\Database\Seeders\Customer\CustomerGroupTableSeeder  2 ms DONE  
+  Webkul\Installer\Database\Seeders\Customer\DatabaseSeeder .......... RUNNING
+  Webkul\Installer\Database\Seeders\Customer\CustomerGroupTableSeeder  RUNNING
+  Webkul\Installer\Database\Seeders\Customer\CustomerGroupTableSeeder  2 ms DONE
 
-  Webkul\Installer\Database\Seeders\Customer\DatabaseSeeder ........ 2 ms DONE  
+  Webkul\Installer\Database\Seeders\Customer\DatabaseSeeder ........ 2 ms DONE
 
-  Webkul\Installer\Database\Seeders\RMA\DatabaseSeeder ............... RUNNING  
-  Webkul\Installer\Database\Seeders\RMA\RMAReasonSeeder .............. RUNNING  
-  Webkul\Installer\Database\Seeders\RMA\RMAReasonSeeder ............ 1 ms DONE  
+  Webkul\Installer\Database\Seeders\RMA\DatabaseSeeder ............... RUNNING
+  Webkul\Installer\Database\Seeders\RMA\RMAReasonSeeder .............. RUNNING
+  Webkul\Installer\Database\Seeders\RMA\RMAReasonSeeder ............ 1 ms DONE
 
-  Webkul\Installer\Database\Seeders\RMA\RMAStatusSeeder .............. RUNNING  
-  Webkul\Installer\Database\Seeders\RMA\RMAStatusSeeder ............ 0 ms DONE  
+  Webkul\Installer\Database\Seeders\RMA\RMAStatusSeeder .............. RUNNING
+  Webkul\Installer\Database\Seeders\RMA\RMAStatusSeeder ............ 0 ms DONE
 
-  Webkul\Installer\Database\Seeders\RMA\RMARulesSeeder ............... RUNNING  
-  Webkul\Installer\Database\Seeders\RMA\RMARulesSeeder ............. 0 ms DONE  
+  Webkul\Installer\Database\Seeders\RMA\RMARulesSeeder ............... RUNNING
+  Webkul\Installer\Database\Seeders\RMA\RMARulesSeeder ............. 0 ms DONE
 
-  Webkul\Installer\Database\Seeders\RMA\DatabaseSeeder ............. 3 ms DONE  
+  Webkul\Installer\Database\Seeders\RMA\DatabaseSeeder ............. 3 ms DONE
 
-  Webkul\Installer\Database\Seeders\Category\DatabaseSeeder .......... RUNNING  
-  Webkul\Installer\Database\Seeders\Category\CategoryTableSeeder ..... RUNNING  
-  Webkul\Installer\Database\Seeders\Category\CategoryTableSeeder ... 1 ms DONE  
+  Webkul\Installer\Database\Seeders\Category\DatabaseSeeder .......... RUNNING
+  Webkul\Installer\Database\Seeders\Category\CategoryTableSeeder ..... RUNNING
+  Webkul\Installer\Database\Seeders\Category\CategoryTableSeeder ... 1 ms DONE
 
-  Webkul\Installer\Database\Seeders\Category\DatabaseSeeder ........ 2 ms DONE  
+  Webkul\Installer\Database\Seeders\Category\DatabaseSeeder ........ 2 ms DONE
 
-  Webkul\Installer\Database\Seeders\Inventory\DatabaseSeeder ......... RUNNING  
-  Webkul\Installer\Database\Seeders\Inventory\InventorySourceTableSeeder  RUNNING  
-  Webkul\Installer\Database\Seeders\Inventory\InventorySourceTableSeeder  1 ms DONE  
+  Webkul\Installer\Database\Seeders\Inventory\DatabaseSeeder ......... RUNNING
+  Webkul\Installer\Database\Seeders\Inventory\InventorySourceTableSeeder  RUNNING
+  Webkul\Installer\Database\Seeders\Inventory\InventorySourceTableSeeder  1 ms DONE
 
-  Webkul\Installer\Database\Seeders\Inventory\DatabaseSeeder ....... 1 ms DONE  
+  Webkul\Installer\Database\Seeders\Inventory\DatabaseSeeder ....... 1 ms DONE
 
-  Webkul\Installer\Database\Seeders\Core\DatabaseSeeder .............. RUNNING  
-  Webkul\Installer\Database\Seeders\Core\LocalesTableSeeder .......... RUNNING  
-  Webkul\Installer\Database\Seeders\Core\LocalesTableSeeder ........ 7 ms DONE  
+  Webkul\Installer\Database\Seeders\Core\DatabaseSeeder .............. RUNNING
+  Webkul\Installer\Database\Seeders\Core\LocalesTableSeeder .......... RUNNING
+  Webkul\Installer\Database\Seeders\Core\LocalesTableSeeder ........ 7 ms DONE
 
-  Webkul\Installer\Database\Seeders\Core\CurrencyTableSeeder ......... RUNNING  
-  Webkul\Installer\Database\Seeders\Core\CurrencyTableSeeder ....... 1 ms DONE  
+  Webkul\Installer\Database\Seeders\Core\CurrencyTableSeeder ......... RUNNING
+  Webkul\Installer\Database\Seeders\Core\CurrencyTableSeeder ....... 1 ms DONE
 
-  Webkul\Installer\Database\Seeders\Core\CountriesTableSeeder ........ RUNNING  
-  Webkul\Installer\Database\Seeders\Core\CountriesTableSeeder ...... 1 ms DONE  
+  Webkul\Installer\Database\Seeders\Core\CountriesTableSeeder ........ RUNNING
+  Webkul\Installer\Database\Seeders\Core\CountriesTableSeeder ...... 1 ms DONE
 
-  Webkul\Installer\Database\Seeders\Core\StatesTableSeeder ........... RUNNING  
-  Webkul\Installer\Database\Seeders\Core\StatesTableSeeder ......... 4 ms DONE  
+  Webkul\Installer\Database\Seeders\Core\StatesTableSeeder ........... RUNNING
+  Webkul\Installer\Database\Seeders\Core\StatesTableSeeder ......... 4 ms DONE
 
-  Webkul\Installer\Database\Seeders\Core\ChannelTableSeeder .......... RUNNING  
-  Webkul\Installer\Database\Seeders\Core\ChannelTableSeeder ........ 2 ms DONE  
+  Webkul\Installer\Database\Seeders\Core\ChannelTableSeeder .......... RUNNING
+  Webkul\Installer\Database\Seeders\Core\ChannelTableSeeder ........ 2 ms DONE
 
-  Webkul\Installer\Database\Seeders\Core\ConfigTableSeeder ........... RUNNING  
-  Webkul\Installer\Database\Seeders\Core\ConfigTableSeeder ......... 0 ms DONE  
+  Webkul\Installer\Database\Seeders\Core\ConfigTableSeeder ........... RUNNING
+  Webkul\Installer\Database\Seeders\Core\ConfigTableSeeder ......... 0 ms DONE
 
-  Webkul\Installer\Database\Seeders\Core\DatabaseSeeder ........... 19 ms DONE  
+  Webkul\Installer\Database\Seeders\Core\DatabaseSeeder ........... 19 ms DONE
 
-  Webkul\Installer\Database\Seeders\CMS\DatabaseSeeder ............... RUNNING  
-  Webkul\Installer\Database\Seeders\CMS\CMSPagesTableSeeder .......... RUNNING  
-  Webkul\Installer\Database\Seeders\CMS\CMSPagesTableSeeder ........ 1 ms DONE  
+  Webkul\Installer\Database\Seeders\CMS\DatabaseSeeder ............... RUNNING
+  Webkul\Installer\Database\Seeders\CMS\CMSPagesTableSeeder .......... RUNNING
+  Webkul\Installer\Database\Seeders\CMS\CMSPagesTableSeeder ........ 1 ms DONE
 
-  Webkul\Installer\Database\Seeders\CMS\DatabaseSeeder ............. 2 ms DONE  
+  Webkul\Installer\Database\Seeders\CMS\DatabaseSeeder ............. 2 ms DONE
 
-  Webkul\Installer\Database\Seeders\SocialLogin\DatabaseSeeder ....... RUNNING  
-  Webkul\Installer\Database\Seeders\SocialLogin\CustomerSocialAccountTableSeeder  RUNNING  
-  Webkul\Installer\Database\Seeders\SocialLogin\CustomerSocialAccountTableSeeder  0 ms DONE  
+  Webkul\Installer\Database\Seeders\SocialLogin\DatabaseSeeder ....... RUNNING
+  Webkul\Installer\Database\Seeders\SocialLogin\CustomerSocialAccountTableSeeder  RUNNING
+  Webkul\Installer\Database\Seeders\SocialLogin\CustomerSocialAccountTableSeeder  0 ms DONE
 
-  Webkul\Installer\Database\Seeders\SocialLogin\DatabaseSeeder ..... 1 ms DONE  
+  Webkul\Installer\Database\Seeders\SocialLogin\DatabaseSeeder ..... 1 ms DONE
 
-  Webkul\Installer\Database\Seeders\Shop\SectionTableSeeder .......... RUNNING  
-  Webkul\Installer\Database\Seeders\Shop\SectionTableSeeder ....... 15 ms DONE  
+  Webkul\Installer\Database\Seeders\Shop\SectionTableSeeder .......... RUNNING
+  Webkul\Installer\Database\Seeders\Shop\SectionTableSeeder ....... 15 ms DONE
 
-  Webkul\Installer\Database\Seeders\User\DatabaseSeeder .............. RUNNING  
-  Webkul\Installer\Database\Seeders\User\RolesTableSeeder ............ RUNNING  
-  Webkul\Installer\Database\Seeders\User\RolesTableSeeder .......... 1 ms DONE  
+  Webkul\Installer\Database\Seeders\User\DatabaseSeeder .............. RUNNING
+  Webkul\Installer\Database\Seeders\User\RolesTableSeeder ............ RUNNING
+  Webkul\Installer\Database\Seeders\User\RolesTableSeeder .......... 1 ms DONE
 
-  Webkul\Installer\Database\Seeders\User\AdminsTableSeeder ........... RUNNING  
-  Webkul\Installer\Database\Seeders\User\AdminsTableSeeder ....... 176 ms DONE  
+  Webkul\Installer\Database\Seeders\User\AdminsTableSeeder ........... RUNNING
+  Webkul\Installer\Database\Seeders\User\AdminsTableSeeder ....... 176 ms DONE
 
-  Webkul\Installer\Database\Seeders\User\DatabaseSeeder .......... 178 ms DONE  
+  Webkul\Installer\Database\Seeders\User\DatabaseSeeder .......... 178 ms DONE
 
-  Webkul\Installer\Database\Seeders\DatabaseSeeder ............... 236 ms DONE  
-
+  Webkul\Installer\Database\Seeders\DatabaseSeeder ............... 236 ms DONE

@@ -22,13 +22,13 @@ class NotifyController extends Controller
     {
         $this->subscriptions->confirm($subscriber, (string) $request->query('token'));
 
-        return view('announce::shop.message', ['message' => trans('announce::app.shop.confirmed')]);
+        return view('announce::storefront.message', ['message' => trans('announce::app.shop.confirmed')]);
     }
 
     public function unsubscribe(int $subscriber)
     {
         $this->subscriptions->unsubscribe($subscriber);
 
-        return view('announce::shop.message', ['message' => trans('announce::app.shop.unsubscribed')]);
+        return view('announce::storefront.message', ['message' => trans('announce::app.shop.unsubscribed')]);
     }
 }

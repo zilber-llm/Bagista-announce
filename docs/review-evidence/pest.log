@@ -1,36 +1,35 @@
 
    PASS  Extension\tests\Feature\CampaignsTest
-  ✓ it queues once, excludes unconfirmed and unsubscribed, and prevents… 0.19s  
-  ✓ it marks sent only after transport success and skips repeated execu… 0.08s  
-  ✓ it does not mark sent when Mail fake supplies no transport acknowle… 0.06s  
-  ✓ it restores locale after a mail transport exception and retries wit… 0.07s  
-  ✓ it rechecks unsubscribe after the recipient snapshot                 0.06s  
-  ✓ it scopes manual sent changes and refuses edits during a campaign    0.09s  
-  ✓ it retains a successful recipient when the next transport call fail… 0.07s  
-  ✓ it releases the active product on terminal failure so remaining rec… 0.06s  
-  ✓ it cascades subscribers, campaigns and deliveries when a product is… 0.07s  
+  ✓ it queues once, excludes unconfirmed and unsubscribed, and prevents… 0.19s
+  ✓ it marks sent only after transport success and skips repeated execu… 0.08s
+  ✓ it does not mark sent when Mail fake supplies no transport acknowle… 0.06s
+  ✓ it restores locale after a mail transport exception and retries wit… 0.07s
+  ✓ it rechecks unsubscribe after the recipient snapshot                 0.06s
+  ✓ it scopes manual sent changes and refuses edits during a campaign    0.09s
+  ✓ it retains a successful recipient when the next transport call fail… 0.07s
+  ✓ it releases the active product on terminal failure so remaining rec… 0.06s
+  ✓ it cascades subscribers, campaigns and deliveries when a product is… 0.07s
 
    PASS  Extension\tests\Feature\LocalesTest
-  ✓ it provides the same kebab-case keys and placeholders in all 23 loc… 0.03s  
+  ✓ it provides the same kebab-case keys and placeholders in all 23 loc… 0.03s
 
    PASS  Extension\tests\Feature\ProductsAndRolesTest
-  ✓ it repairs attribute metadata without changing existing product val… 0.07s  
-  ✓ it keeps an unchanged ordinary product purchasable and rejects anno… 0.13s  
-  ✓ it guards announced variants through their parent                    0.08s  
-  ✓ it redirects an admin guest                                          0.04s  
-  ✓ it permits a full administrator and the announcements role           0.05s  
-  ✓ it denies a restricted role through direct read and write routes     0.03s  
-  ✓ it serves the subscriber datagrid and scoped sent editor to an auth… 0.08s  
-  ✓ it refuses a coming-soon child selected through an ordinary grouped… 0.07s  
-  ✓ it keeps Coming Soon off through the standard admin product create…  0.13s  
-  ✓ it replaces purchase controls on the standard theme while preservin… 0.19s  
+  ✓ it repairs attribute metadata without changing existing product val… 0.07s
+  ✓ it keeps an unchanged ordinary product purchasable and rejects anno… 0.13s
+  ✓ it guards announced variants through their parent                    0.08s
+  ✓ it redirects an admin guest                                          0.04s
+  ✓ it permits a full administrator and the announcements role           0.05s
+  ✓ it denies a restricted role through direct read and write routes     0.03s
+  ✓ it serves the subscriber datagrid and scoped sent editor to an auth… 0.08s
+  ✓ it refuses a coming-soon child selected through an ordinary grouped… 0.07s
+  ✓ it keeps Coming Soon off through the standard admin product create…  0.13s
+  ✓ it replaces purchase controls on the standard theme while preservin… 0.19s
 
    PASS  Extension\tests\Feature\SubscriptionsTest
-  ✓ it validates email and refuses an ordinary product                   0.09s  
-  ✓ it deduplicates normalized emails and stores the middleware locale   0.06s  
-  ✓ it throttles repeated requests                                       0.06s  
-  ✓ it confirms only signed current tokens and unsubscribes idempotentl… 0.11s  
+  ✓ it validates email and refuses an ordinary product                   0.09s
+  ✓ it deduplicates normalized emails and stores the middleware locale   0.06s
+  ✓ it throttles repeated requests                                       0.06s
+  ✓ it confirms only signed current tokens and unsubscribes idempotentl… 0.11s
 
   Tests:    24 passed (1969 assertions)
   Duration: 2.05s
-

@@ -2,6 +2,8 @@
 @inject ('productViewHelper', \Webkul\Product\Helpers\View::class)
 
 @php
+    $announceComingSoon = app(\Norea\Announce\Services\ComingSoon::class)->enabled((int) $product->id);
+
     $avgRatings = $reviewHelper->getAverageRating($product);
 
     $percentageRatings = $reviewHelper->getPercentageRating($product);
@@ -16,6 +18,12 @@
     <meta name="description" content="{{ trim($product->meta_description) != "" ? $product->meta_description : \Illuminate\Support\Str::limit(strip_tags($product->description), 120, '') }}"/>
 
     <meta name="keywords" content="{{ $product->meta_keywords }}"/>
+
+    @if (! $announceComingSoon && core()->getConfigData('catalog.rich_snippets.products.enable'))
+        <script type="application/ld+json">
+            {!! app(\Webkul\Product\Helpers\SEO::class)->getProductJsonLd($product) !!}
+        </script>
+    @endif
 
     <?php $productBaseImage = product_image()->getProductBaseImage($product); ?>
 
@@ -266,7 +274,10 @@
                 v-slot="{ meta, errors, handleSubmit }"
                 as="div"
             >
-                <div ref="formData">
+                <form
+                    ref="formData"
+                    @submit="handleSubmit($event, addToCart)"
+                >
                     <input
                         type="hidden"
                         name="product_id"
@@ -330,7 +341,34 @@
 
                                 {!! view_render_event('bagisto.shop.products.rating.after', ['product' => $product]) !!}
 
-                                @include('announce::shop.notify', ['product' => $product])
+                                @unless ($announceComingSoon)
+                                    <!-- Pricing -->
+                                    {!! view_render_event('bagisto.shop.products.price.before', ['product' => $product]) !!}
+
+                                    <p class="mt-5.5 flex items-center gap-2.5 text-2xl font-medium! max-sm:mt-2 max-sm:gap-x-2.5 max-sm:gap-y-0 max-sm:text-lg">
+                                        {!! $product->getTypeInstance()->getPriceHtml() !!}
+                                    </p>
+
+                                    @if (\Webkul\Tax\Facades\Tax::isInclusiveTaxProductPrices())
+                                        <span class="text-sm font-normal text-zinc-500 max-sm:text-xs">
+                                            (@lang('shop::app.products.view.tax-inclusive'))
+                                        </span>
+                                    @endif
+
+                                    @if (count($product->getTypeInstance()->getCustomerGroupPricingOffers()))
+                                        <div class="mt-2.5 grid gap-1.5">
+                                            @foreach ($product->getTypeInstance()->getCustomerGroupPricingOffers() as $offer)
+                                                <p class="text-zinc-500 [&>*]:text-black">
+                                                    {!! $offer !!}
+                                                </p>
+                                            @endforeach
+                                        </div>
+                                    @endif
+
+                                    {!! view_render_event('bagisto.shop.products.price.after', ['product' => $product]) !!}
+
+                                    {!! app(\Webkul\Omnibus\Services\OmnibusPriceManager::class)->getOmnibusPriceHtml($product) !!}
+                                @endunless
 
                                 {!! view_render_event('bagisto.shop.products.short_description.before', ['product' => $product]) !!}
 
@@ -339,6 +377,83 @@
                                 </p>
 
                                 {!! view_render_event('bagisto.shop.products.short_description.after', ['product' => $product]) !!}
+
+                                @unless ($announceComingSoon)
+                                    @include('shop::products.view.types.simple')
+
+                                    @include('shop::products.view.types.configurable')
+
+                                    @include('shop::products.view.types.grouped')
+
+                                    @include('shop::products.view.types.bundle')
+
+                                    @include('shop::products.view.types.downloadable')
+
+                                    @include('shop::products.view.types.booking')
+
+                                    <!-- Product Actions and Quantity Box -->
+                                    <div class="mt-8 flex max-w-117.5 gap-4 max-sm:mt-4 max-sm:flex-wrap">
+
+                                        {!! view_render_event('bagisto.shop.products.view.quantity.before', ['product' => $product]) !!}
+
+                                        @if ($product->getTypeInstance()->showQuantityBox())
+                                            <x-shop::quantity-changer
+                                                name="quantity"
+                                                value="1"
+                                                class="gap-x-4 rounded-xl px-7 py-4 max-md:py-3 max-sm:gap-x-5 max-sm:rounded-lg max-sm:px-4 max-sm:py-1.5"
+                                            />
+                                        @endif
+
+                                        {!! view_render_event('bagisto.shop.products.view.quantity.after', ['product' => $product]) !!}
+
+                                        @if (core()->getConfigData('sales.checkout.shopping_cart.cart_page'))
+                                            <!-- Add To Cart Button -->
+                                            {!! view_render_event('bagisto.shop.products.view.add_to_cart.before', ['product' => $product]) !!}
+
+                                            <x-shop::button
+                                                type="submit"
+                                                class="secondary-button w-full max-w-full max-sm:max-w-none! max-sm:w-auto! max-md:py-3 max-sm:rounded-lg max-sm:py-1.5"
+                                                button-type="secondary-button"
+                                                :loading="false"
+                                                :title="trans('shop::app.products.view.add-to-cart')"
+                                                :disabled="! $product->isSaleable(1)"
+                                                ::loading="isStoring.addToCart"
+                                                ::disabled="isStoring.addToCart"
+                                                @click="is_buy_now=0;"
+                                            />
+
+                                            {!! view_render_event('bagisto.shop.products.view.add_to_cart.after', ['product' => $product]) !!}
+                                        @else
+                                            <button
+                                                type="button"
+                                                class="secondary-button w-full max-w-full max-sm:max-w-none! max-sm:w-auto! max-md:py-3 max-sm:rounded-lg max-sm:py-1.5"
+                                                @click="$refs.contactUsModal.open()"
+                                            >
+                                                @lang('shop::app.components.layouts.footer.contact-us')
+                                            </button>
+                                        @endif
+                                    </div>
+
+                                    <!-- Buy Now Button -->
+                                    @if (core()->getConfigData('sales.checkout.shopping_cart.cart_page'))
+                                        {!! view_render_event('bagisto.shop.products.view.buy_now.before', ['product' => $product]) !!}
+
+                                        @if (core()->getConfigData('catalog.products.product_view_page.buy_now_button_display'))
+                                            <x-shop::button
+                                                type="submit"
+                                                class="primary-button mt-5 w-full max-w-117.5 max-md:py-3 max-sm:mt-3 max-sm:rounded-lg max-sm:py-1.5"
+                                                button-type="primary-button"
+                                                :title="trans('shop::app.products.view.buy-now')"
+                                                :disabled="! $product->isSaleable(1)"
+                                                ::loading="isStoring.buyNow"
+                                                @click="is_buy_now=1;"
+                                                ::disabled="isStoring.buyNow"
+                                            />
+                                        @endif
+
+                                        {!! view_render_event('bagisto.shop.products.view.buy_now.after', ['product' => $product]) !!}
+                                    @endif
+                                @endunless
 
                                 {!! view_render_event('bagisto.shop.products.view.additional_actions.before', ['product' => $product]) !!}
 
@@ -369,7 +484,7 @@
                             </div>
                         </div>
                     </div>
-                </div>
+                </form>
             </x-shop::form>
 
             <!-- Contact Us Modal -->
