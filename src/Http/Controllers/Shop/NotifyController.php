@@ -4,12 +4,26 @@ namespace Norea\Announce\Http\Controllers\Shop;
 
 use Illuminate\Http\Request;
 use Norea\Announce\Http\Requests\NotifyRequest;
+use Norea\Announce\Services\ComingSoon;
 use Norea\Announce\Services\SubscriptionService;
 use Webkul\Shop\Http\Controllers\Controller;
 
 class NotifyController extends Controller
 {
     public function __construct(protected SubscriptionService $subscriptions) {}
+
+    /** Look up announcements only for a bounded set of cards on this storefront. */
+    public function cardStatus(Request $request, ComingSoon $comingSoon)
+    {
+        $data = $request->validate([
+            'ids' => ['required', 'array', 'list', 'max:100'],
+            'ids.*' => ['required', 'integer', 'min:1', 'distinct'],
+        ]);
+
+        return response()->json([
+            'coming_soon_ids' => $comingSoon->visibleAnnouncementIds(array_map('intval', $data['ids'])),
+        ])->header('Cache-Control', 'private, no-store');
+    }
 
     public function store(NotifyRequest $request)
     {

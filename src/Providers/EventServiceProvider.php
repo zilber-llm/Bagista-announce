@@ -24,7 +24,7 @@ class EventServiceProvider extends ServiceProvider
     {
         $product = $event->getParam('product');
 
-        if ($product && app(ComingSoon::class)->enabled((int) $product->id)) {
+        if ($product && app(ComingSoon::class)->canSubscribe((int) $product->id)) {
             $event->addTemplate('announce::components.notify');
         }
     }

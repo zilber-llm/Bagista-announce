@@ -1,5 +1,3 @@
-@php($announceComingSoonIds = app(\Norea\Announce\Services\ComingSoon::class)->productIds())
-
 <v-product-card
     {{ $attributes }}
     :product="product"
@@ -135,7 +133,7 @@
 
                 <div
                     class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-lg font-semibold max-sm:text-sm max-sm:leading-6"
-                    v-if="! isComingSoon"
+                    v-if="isComingSoon === false"
                     v-html="product.price_html"
                 >
                 </div>
@@ -154,7 +152,7 @@
                         <button
                             class="secondary-button w-full max-w-full p-2.5 text-sm font-medium max-sm:rounded-xl max-sm:p-2"
                             :disabled="! product.is_saleable || isAddingToCart"
-                            v-if="! isComingSoon"
+                            v-if="isComingSoon === false"
                             @click="addToCart()"
                         >
                             @lang('shop::app.components.products.card.add-to-cart')
@@ -285,7 +283,7 @@
 
                 <div
                     class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-lg font-semibold"
-                    v-if="! isComingSoon"
+                    v-if="isComingSoon === false"
                     v-html="product.price_html"
                 >
                 </div>
@@ -333,7 +331,7 @@
                         :title="trans('shop::app.components.products.card.add-to-cart')"
                         ::loading="isAddingToCart"
                         ::disabled="! product.is_saleable || isAddingToCart"
-                        v-if="! isComingSoon"
+                        v-if="isComingSoon === false"
                         @click="addToCart()"
                     />
 
@@ -345,6 +343,45 @@
     </script>
 
     <script type="module">
+        // One bounded request per group of mounted cards, not the catalogue's announcement IDs.
+        const waitingForStatus = new Map();
+        let cardStatusTimer;
+
+        function requestCardStatus(axios, id) {
+            return new Promise((resolve, reject) => {
+                if (! waitingForStatus.has(id)) {
+                    waitingForStatus.set(id, []);
+                }
+
+                waitingForStatus.get(id).push({ resolve, reject });
+
+                if (cardStatusTimer === undefined) {
+                    cardStatusTimer = setTimeout(() => {
+                        cardStatusTimer = undefined;
+
+                        const entries = Array.from(waitingForStatus.entries());
+
+                        waitingForStatus.clear();
+
+                        for (let offset = 0; offset < entries.length; offset += 100) {
+                            const batch = entries.slice(offset, offset + 100);
+                            const params = new URLSearchParams(batch.map(([id]) => ['ids[]', id]));
+
+                            axios.get(@json(route('shop.announce.card-status')), { params })
+                                .then(({ data }) => {
+                                    const announced = new Set(data.coming_soon_ids.map(Number));
+
+                                    batch.forEach(([id, callers]) => callers.forEach(({ resolve }) => resolve(announced.has(id))));
+                                })
+                                .catch(error => {
+                                    batch.forEach(([, callers]) => callers.forEach(({ reject }) => reject(error)));
+                                });
+                        }
+                    }, 0);
+                }
+            });
+        }
+
         app.component('v-product-card', {
             template: '#v-product-card-template',
 
@@ -355,12 +392,28 @@
                     isCustomer: '{{ auth()->guard('customer')->check() }}',
 
                     isAddingToCart: false,
+
+                    isComingSoon: null,
                 }
             },
 
-            computed: {
-                isComingSoon() {
-                    return @json($announceComingSoonIds).includes(Number(this.product.id));
+            watch: {
+                'product.id': {
+                    immediate: true,
+
+                    handler(id) {
+                        this.isComingSoon = null;
+
+                        if (! id) return;
+
+                        requestCardStatus(this.$axios, Number(id))
+                            .then(value => {
+                                if (this.product.id === id) this.isComingSoon = value;
+                            })
+                            .catch(() => {
+                                // Keep purchase controls unavailable on an unverified card.
+                            });
+                    },
                 },
             },
 

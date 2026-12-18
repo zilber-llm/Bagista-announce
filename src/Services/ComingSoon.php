@@ -3,33 +3,28 @@
 namespace Norea\Announce\Services;
 
 use Illuminate\Validation\ValidationException;
-use Webkul\Attribute\Repositories\AttributeRepository;
-use Webkul\Product\Repositories\ProductAttributeValueRepository;
-use Webkul\Product\Repositories\ProductRepository;
+use Norea\Announce\Repositories\AnnouncementProductRepository;
 
 class ComingSoon
 {
-    public function __construct(
-        protected ProductRepository $products,
-        protected AttributeRepository $attributes,
-        protected ProductAttributeValueRepository $values,
-    ) {}
+    public function __construct(protected AnnouncementProductRepository $products) {}
 
     /** Determine the flag from persisted values, including an announced parent. */
     public function enabled(int $productId): bool
     {
-        $product = $this->products->find($productId);
+        return $this->products->isAnnounced($productId);
+    }
 
-        if (! $product) {
-            return false;
-        }
+    /** Accept subscriptions only for an announcement visible in this storefront. */
+    public function canSubscribe(int $productId): bool
+    {
+        return $this->visibleAnnouncementIds([$productId]) !== [];
+    }
 
-        $attribute = $this->attributes->findOneByField('code', config('announce.attribute-code'));
-
-        return $attribute && $this->values->getModel()->newQuery()
-            ->where('attribute_id', $attribute->id)
-            ->whereIn('product_id', array_filter([$productId, $product->parent_id]))
-            ->where('boolean_value', true)->exists();
+    /** Restrict storefront lookups to the product cards requested by the current page. */
+    public function visibleAnnouncementIds(array $productIds): array
+    {
+        return $this->products->visibleAnnouncementIds($productIds);
     }
 
     public function guardCart(int $productId): void
@@ -37,14 +32,5 @@ class ComingSoon
         if ($this->enabled($productId)) {
             throw ValidationException::withMessages(['product_id' => trans('announce::app.shop.unavailable')]);
         }
-    }
-
-    public function productIds(): array
-    {
-        $attribute = $this->attributes->findOneByField('code', config('announce.attribute-code'));
-
-        return $attribute ? $this->values->getModel()->newQuery()
-            ->where('attribute_id', $attribute->id)->where('boolean_value', true)
-            ->distinct()->pluck('product_id')->all() : [];
     }
 }

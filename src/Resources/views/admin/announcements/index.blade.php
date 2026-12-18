@@ -29,4 +29,5 @@
     @empty
         <p>@lang('announce::app.admin.empty')</p>
     @endforelse
+    <div>{{ $cards->links() }}</div>
 </x-admin::layouts>

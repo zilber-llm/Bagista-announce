@@ -14,20 +14,19 @@ class SubscriptionService
     /** Keep duplicate requests private and avoid sending repeat confirmation mail. */
     public function subscribe(array $data, string $locale): void
     {
-        $model = $this->subscribers->getModel();
-        $model->getConnection()->transaction(function () use ($model, $data, $locale) {
+        $this->subscribers->transaction(function () use ($data, $locale) {
             Event::dispatch('announce.subscription.before', [$data]);
 
-            $subscriber = $model->newQuery()->firstOrCreate([
-                'product_id' => $data['product_id'], 'email' => $data['email'],
-            ], ['locale' => $locale]);
-            $subscriber = $model->newQuery()->lockForUpdate()->findOrFail($subscriber->id);
+            $subscriber = $this->subscribers->findOrCreateForProduct($data['product_id'], $data['email'], $locale);
+            $subscriber = $this->subscribers->lockById($subscriber->id);
 
             if ($subscriber->confirmed_at && ! $subscriber->unsubscribed_at) {
                 return;
             }
 
-            if ($subscriber->confirmation_sent_at?->gt(now()->subDay())) {
+            $newOptIn = $subscriber->unsubscribed_at && ! $subscriber->confirmation_token;
+
+            if (! $newOptIn && $subscriber->confirmation_sent_at?->gt(now()->subDay())) {
                 return;
             }
 
@@ -47,9 +46,8 @@ class SubscriptionService
 
     public function confirm(int $id, string $token): void
     {
-        $model = $this->subscribers->getModel();
-        $model->getConnection()->transaction(function () use ($model, $id, $token) {
-            $subscriber = $model->newQuery()->lockForUpdate()->findOrFail($id);
+        $this->subscribers->transaction(function () use ($id, $token) {
+            $subscriber = $this->subscribers->lockById($id);
             abort_unless($subscriber->confirmation_token && hash_equals($subscriber->confirmation_token, hash('sha256', $token)), 403);
             $subscriber->update([
                 'confirmed_at' => now(), 'unsubscribed_at' => null, 'confirmation_token' => null,
@@ -59,8 +57,14 @@ class SubscriptionService
 
     public function unsubscribe(int $id): void
     {
-        $this->subscribers->update([
-            'unsubscribed_at' => now(), 'confirmation_token' => null,
-        ], $id);
+        $this->subscribers->transaction(function () use ($id) {
+            $subscriber = $this->subscribers->lockById($id);
+
+            if (! $subscriber->unsubscribed_at) {
+                $subscriber->update([
+                    'unsubscribed_at' => now(), 'confirmation_token' => null,
+                ]);
+            }
+        });
     }
 }

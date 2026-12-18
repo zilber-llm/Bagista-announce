@@ -9,8 +9,7 @@ class SubscriberDataGrid extends DataGrid
 {
     public function prepareQueryBuilder()
     {
-        return app(SubscriberRepository::class)->getModel()->newQuery()
-            ->where('product_id', request()->route('product'))
+        return app(SubscriberRepository::class)->forProduct((int) request()->route('product'))
             ->select(['id', 'email', 'created_at', 'confirmed_at', 'unsubscribed_at', 'notified_at'])->toBase();
     }
 
