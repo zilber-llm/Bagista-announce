@@ -84,7 +84,7 @@ it('returns a normal empty basket at checkout when its only product became Comin
     markCartReviewProductComingSoon($future);
 
     $this->postJson(route('shop.checkout.onepage.orders.store'))->assertOk()
-        ->assertJsonPath('redirect_url', route('shop.checkout.cart.index'));
+        ->assertJsonPath('data.redirect_url', route('shop.checkout.cart.index'));
     $this->assertDatabaseMissing('cart_items', ['cart_id' => $cartId, 'product_id' => $future->id]);
     $this->assertDatabaseMissing('orders', ['cart_id' => $cartId]);
 });
