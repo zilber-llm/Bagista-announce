@@ -2,7 +2,7 @@
 
 ## 1.1.1
 
-See the [second-review acceptance matrix](docs/marketplace-second-review.md) for the release checks.
+See the [release notes](docs/releases/1.1.1.md) and [second-review acceptance matrix](docs/marketplace-second-review.md).
 
 ## 1.1.0
 

@@ -2,7 +2,7 @@
 
 ## Run the release checks
 
-From a Git checkout with the `v1.0.0` tag available, start Docker and run:
+From a Git checkout with the `v1.0.0` and `v1.1.0` tags available, start Docker and run:
 
 ```bash
 bash tests/Release/run.sh
