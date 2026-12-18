@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\URL;
@@ -113,7 +114,15 @@ it('returns only requested storefront announcement flags and bounds the card sta
     $outsideChannel = $this->announcedProduct();
     $outsideChannel->channels()->detach(core()->getCurrentChannel()->id);
 
+    DB::enableQueryLog();
+    DB::flushQueryLog();
+    $card = Blade::render('<x-shop::products.card /> @stack("scripts")');
+    $catalogQueries = collect(DB::getQueryLog())->filter(fn ($row) => preg_match('/select.*from `(?:products|product_attribute_values)`/i', $row['query']));
+    DB::disableQueryLog();
+
     $route = 'shop.announce.card-status';
+    expect($card)->toContain('requestCardStatus', '/announce/card-status')
+        ->and($catalogQueries)->toBeEmpty();
     $this->getJson(route($route, ['ids' => [$ordinary->id, $shown->id, $outsideChannel->id]]))
         ->assertOk()->assertExactJson(['coming_soon_ids' => [$shown->id]])
         ->assertJsonMissing(['coming_soon_ids' => [$notRequested->id]]);
