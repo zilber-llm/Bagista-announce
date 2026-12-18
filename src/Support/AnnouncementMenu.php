@@ -17,7 +17,11 @@ class AnnouncementMenu extends Menu
     {
         $this->announcementCurrentKey = null;
 
-        if ($area !== self::ADMIN || ! bouncer()->hasPermission('marketing.announcements') || bouncer()->hasPermission('marketing')) {
+        if (
+            $area !== self::ADMIN
+            || ! bouncer()->hasPermission('marketing.announcements')
+            || bouncer()->hasPermission('marketing')
+        ) {
             return parent::getItems($area);
         }
 

@@ -11,6 +11,7 @@ use Norea\Announce\Models\Delivery;
 use Norea\Announce\Models\Subscriber;
 use Norea\Announce\Services\CampaignService;
 use Norea\Announce\Tests\TestCase;
+use Symfony\Component\Mailer\Transport\TransportInterface;
 
 uses(TestCase::class);
 
@@ -126,4 +127,30 @@ it('bulk snapshots recipients and queues bounded batches whose terminal failures
         ->and($campaign->fresh()->active_product_id)->toBeNull()
         ->and($campaign->fresh()->sent_count)->toBe(1)
         ->and(Mail::mailer('array')->getSymfonyTransport()->messages())->toHaveCount(1);
+});
+
+it('retries one transiently failed batch without resending the independently completed batch', function () {
+    ($this->subscribers)(CampaignService::BATCH_SIZE + 1);
+    $campaign = $this->service->start($this->data);
+    $jobs = Queue::pushed(SendAnnouncementCampaign::class)->values();
+    expect($jobs)->toHaveCount(2);
+
+    $jobs[1]->handle($this->service);
+    $transport = Mockery::mock(TransportInterface::class);
+    $transport->shouldReceive('send')->once()->andThrow(new RuntimeException('Transient batch failure'));
+    Mail::mailer()->setSymfonyTransport($transport);
+    expect(fn () => $jobs[0]->handle($this->service))->toThrow(RuntimeException::class, 'Transient batch failure');
+
+    expect(Delivery::where('campaign_id', $campaign->id)->where('status', 'sent')->pluck('id')->all())
+        ->toBe([$jobs[1]->firstDeliveryId])
+        ->and($campaign->fresh()->active_product_id)->toBe($this->product->id);
+
+    Mail::purge();
+    $jobs[0]->handle($this->service);
+    $jobs[1]->handle($this->service);
+
+    expect(Mail::mailer('array')->getSymfonyTransport()->messages())->toHaveCount(CampaignService::BATCH_SIZE)
+        ->and($campaign->fresh()->sent_count)->toBe(CampaignService::BATCH_SIZE + 1)
+        ->and($campaign->fresh()->status)->toBe('done')
+        ->and($campaign->fresh()->active_product_id)->toBeNull();
 });

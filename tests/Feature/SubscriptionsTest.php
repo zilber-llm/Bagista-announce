@@ -16,7 +16,8 @@ it('validates email and refuses an ordinary product', function () {
     $this->postJson(route('shop.announce.notify'), ['product_id' => $ordinary->id, 'email' => 'a@example.test'])->assertUnprocessable();
     $this->postJson(route('shop.announce.notify'), ['product_id' => $announced->id, 'email' => 'broken'])->assertUnprocessable();
     $this->postJson(route('shop.announce.notify'), ['product_id' => $announced->id, 'email' => ['a']])->assertUnprocessable();
-    expect(Subscriber::count())->toBe(0);
+    $this->assertDatabaseMissing('announce_subscribers', ['product_id' => $ordinary->id, 'email' => 'a@example.test']);
+    expect(Subscriber::where('product_id', $announced->id)->exists())->toBeFalse();
     Queue::assertNotPushed(SendConfirmation::class);
 });
 
@@ -29,9 +30,10 @@ it('deduplicates normalized emails and stores the middleware locale', function (
     $url = route('shop.announce.notify').'?locale=pl';
     $this->postJson($url, ['product_id' => $product->id, 'email' => ' A@Example.test '])->assertOk();
     $this->postJson($url, ['product_id' => $product->id, 'email' => 'a@example.test'])->assertOk();
-    expect(Subscriber::count())->toBe(1)
-        ->and(Subscriber::first()->locale)->toBe('pl')
-        ->and(Subscriber::first()->confirmed_at)->toBeNull();
+    $subscriber = Subscriber::where('product_id', $product->id)->sole();
+    expect($subscriber->email)->toBe('a@example.test')
+        ->and($subscriber->locale)->toBe('pl')
+        ->and($subscriber->confirmed_at)->toBeNull();
     Queue::assertPushed(SendConfirmation::class, 1);
 });
 
@@ -51,7 +53,7 @@ it('confirms only signed current tokens and unsubscribes idempotently', function
     Queue::fake();
     $product = $this->announcedProduct();
     $this->postJson(route('shop.announce.notify'), ['product_id' => $product->id, 'email' => 'doi@example.test'])->assertOk();
-    $subscriber = Subscriber::firstOrFail();
+    $subscriber = Subscriber::where('product_id', $product->id)->where('email', 'doi@example.test')->sole();
     $job = Queue::pushed(SendConfirmation::class)->first();
     $this->get(route('shop.announce.confirm', $subscriber->id).'?token=wrong')->assertForbidden();
     $this->get($job->confirmUrl)->assertOk();

@@ -17,6 +17,7 @@ class SendAnnouncementCampaign implements ShouldQueue
 
     public $timeout = 120;
 
+    /** Delay each transient retry in seconds. */
     public $backoff = [30, 120];
 
     /** Null boundaries preserve compatibility with jobs queued by v1.1.0. */

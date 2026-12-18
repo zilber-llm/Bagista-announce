@@ -40,6 +40,17 @@ it('keeps an eligible inherited variant visible in the list and exact-product sc
     $parent->update(['type' => 'configurable']);
     $child = $this->createSimpleProduct();
     $child->update(['parent_id' => $parent->id]);
+    $hiddenChild = $this->createSimpleProduct();
+    $hiddenChild->update(['parent_id' => $parent->id]);
+    $visible = app(AttributeRepository::class)->findOneByField('code', 'visible_individually');
+    $hiddenChild->attribute_values()->where('attribute_id', $visible->id)->update(['boolean_value' => false]);
+    $this->postJson(route('shop.announce.notify'), [
+        'product_id' => $hiddenChild->id, 'email' => 'hidden-child@example.test',
+    ])->assertUnprocessable()->assertJsonValidationErrors('product_id');
+    $this->assertDatabaseMissing('announce_subscribers', [
+        'product_id' => $hiddenChild->id, 'email' => 'hidden-child@example.test',
+    ]);
+
     $this->postJson(route('shop.announce.notify'), [
         'product_id' => $child->id, 'email' => 'child@example.test',
     ])->assertOk();
@@ -53,7 +64,8 @@ it('keeps an eligible inherited variant visible in the list and exact-product sc
     $cards = $this->get(route('admin.marketing.announcements.index'))
         ->assertOk()->viewData('cards')->getCollection()->keyBy(fn ($card) => $card['product']->id);
     expect($cards[$child->id]['pending'])->toBe(1)
-        ->and($cards[$parent->id]['pending'])->toBe(0);
+        ->and($cards[$parent->id]['pending'])->toBe(0)
+        ->and($cards[$hiddenChild->id]['pending'])->toBe(0);
     $this->getJson(route('admin.marketing.announcements.subscribers', $child->id), ['X-Requested-With' => 'XMLHttpRequest'])
         ->assertOk()->assertJsonPath('records.0.id', $subscriber->id);
 

@@ -96,7 +96,7 @@ it('refuses a coming-soon child selected through an ordinary grouped product bef
     $parent->channels()->sync([core()->getCurrentChannel()->id]);
     $parent->grouped_products()->create(['associated_product_id' => $announced->id, 'sort_order' => 0, 'qty' => 1]);
     expect(fn () => Cart::addProduct($parent, ['qty' => [$announced->id => 1]]))->toThrow(ValidationException::class);
-    expect(CartItem::count())->toBe(0);
+    expect(CartItem::whereIn('product_id', [$parent->id, $announced->id])->exists())->toBeFalse();
 });
 
 it('keeps Coming Soon off through the standard admin product create and repeated save routes', function () {

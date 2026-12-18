@@ -10,6 +10,7 @@ use Webkul\Shop\Http\Controllers\Controller;
 
 class NotifyController extends Controller
 {
+    /** Use the same consent transitions for storefront requests and signed email links. */
     public function __construct(protected SubscriptionService $subscriptions) {}
 
     /** Look up announcements only for a bounded set of cards on this storefront. */
@@ -25,6 +26,7 @@ class NotifyController extends Controller
         ])->header('Cache-Control', 'private, no-store');
     }
 
+    /** Acknowledge requests without revealing whether an address is already subscribed. */
     public function store(NotifyRequest $request)
     {
         $this->subscriptions->subscribe($request->validated(), app()->getLocale());
