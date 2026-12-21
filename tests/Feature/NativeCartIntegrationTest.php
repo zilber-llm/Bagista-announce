@@ -1,22 +1,49 @@
 <?php
 
 use Illuminate\Support\Facades\Facade;
+use Norea\Announce\Tests\TestCase;
 use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\Checkout\Cart as NativeCart;
 use Webkul\Checkout\Facades\Cart;
 use Webkul\Checkout\Repositories\CartItemRepository;
 use Webkul\Product\Helpers\Indexers\Inventory;
+use Webkul\Product\Models\Product;
 use Webkul\Product\Repositories\ProductAttributeValueRepository;
 use Webkul\Sales\Models\Order;
 use Webkul\Shop\Tests\Concerns\AuthHelpers;
 use Webkul\Shop\Tests\Concerns\CartHelpers;
 use Webkul\Shop\Tests\Concerns\CheckoutHelpers;
 
-uses(AuthHelpers::class, CartHelpers::class, CheckoutHelpers::class);
+uses(TestCase::class, AuthHelpers::class, CartHelpers::class, CheckoutHelpers::class);
 
 class ReviewNativeCartDecorator extends NativeCart {}
 
 class ReviewNativeCartItemsDecorator extends CartItemRepository {}
+
+function reviewConfigurableProduct(TestCase $test): Product
+{
+    $parent = $test->createProduct('configurable');
+    $variant = $test->createSimpleProduct();
+    $variant->update(['parent_id' => $parent->id]);
+
+    return $parent->fresh()->load('variants');
+}
+
+function reviewGroupedProduct(TestCase $test): Product
+{
+    $parent = $test->createProduct('grouped');
+
+    foreach ([0, 1] as $sortOrder) {
+        $member = $test->createSimpleProduct();
+        $parent->grouped_products()->create([
+            'associated_product_id' => $member->id,
+            'sort_order' => $sortOrder,
+            'qty' => 1,
+        ]);
+    }
+
+    return $parent->fresh();
+}
 
 it('leaves the native Bagisto cart and ordinary order placement installed', function () {
     expect(get_class(app(NativeCart::class)))->toBe(NativeCart::class)
@@ -43,9 +70,9 @@ it('rejects announced components atomically without taking over merchant cart or
         ->and(app(CartItemRepository::class))->toBeInstanceOf(ReviewNativeCartItemsDecorator::class);
 
     $ordinary = $this->createSimpleProduct();
-    $configurable = $this->createConfigurableProduct();
+    $configurable = reviewConfigurableProduct($this);
     $variant = $configurable->variants->firstOrFail();
-    $grouped = $this->createGroupedProduct();
+    $grouped = reviewGroupedProduct($this);
     $groupedIds = $grouped->grouped_products->pluck('associated_product_id')->all();
     app(Inventory::class)->reindexRows(collect([$ordinary, $configurable, $variant, $grouped]));
 
@@ -81,7 +108,7 @@ it('rejects announced components atomically without taking over merchant cart or
 
 it('rejects re-adding a selected component already in a basket, then removes only the stale selection', function () {
     $ordinary = $this->createSimpleProduct();
-    $configurable = $this->createConfigurableProduct();
+    $configurable = reviewConfigurableProduct($this);
     $variant = $configurable->variants->firstOrFail();
     app(Inventory::class)->reindexRows(collect([$ordinary, $configurable, $variant]));
 

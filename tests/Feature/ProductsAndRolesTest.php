@@ -126,6 +126,6 @@ it('replaces purchase controls on the standard theme while preserving enabled Bu
     expect($normalTemplate[1])->toContain('Add To Cart')->toContain('Buy Now');
     expect($normal)->not->toContain('<v-announce-notify ');
     expect(substr_count($coming, '<v-announce-notify '))->toBe(1);
-    expect($comingTemplate[1])->not->toContain('Add To Cart')->not->toContain('Buy Now')->not->toContain('v-announce-notify');
+    expect($comingTemplate[1])->not->toContain('Add To Cart')->not->toContain('Buy Now')->toContain('v-announce-notify');
     expect(view('shop::components.products.card')->getPath())->toEndWith('/src/Resources/views/shop/components/products/card.blade.php');
 });

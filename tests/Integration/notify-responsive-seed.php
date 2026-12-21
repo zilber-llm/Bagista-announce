@@ -12,24 +12,28 @@ $root = getenv('BAGISTO_ROOT') ?: '/app';
 require $root.'/vendor/autoload.php';
 $app = require $root.'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
-set_exception_handler(static function (Throwable $e): never { fwrite(STDERR, $e::class.': '.$e->getMessage().PHP_EOL); exit(1); });
+set_exception_handler(static function (Throwable $e): never {
+    fwrite(STDERR, $e::class.': '.$e->getMessage().PHP_EOL);
+    exit(1);
+});
 
 if (! app()->environment('testing') || DB::connection()->getDatabaseName() !== (getenv('NOTIFY_PROOF_DB') ?: 'announce112_notify') || ! preg_match('/\Aannounce[_0-9]/D', DB::connection()->getDatabaseName())) {
     throw new RuntimeException('Run synthetic fixture only in layout proof.');
 }
+$locale = app()->getLocale();
 $fixtures = new class
 {
     use ProductTestBench;
 };
 
 $future = $fixtures->createSimpleProduct([
-    'name' => ['text_value' => 'Book announced for responsive review'],
-    'url_key' => ['text_value' => 'announced-layout-test'],
-    'short_description' => ['text_value' => '<p>Illustrated sample title with accessible preorder information in the details column.</p>'],
+    'name' => ['locale' => $locale, 'text_value' => 'Book announced for responsive review'],
+    'url_key' => ['locale' => $locale, 'text_value' => 'announced-layout-review-v112'],
+    'short_description' => ['locale' => $locale, 'text_value' => '<p>Illustrated sample title with accessible preorder information in the details column.</p>'],
 ]);
 $ordinary = $fixtures->createSimpleProduct([
-    'name' => ['text_value' => 'Regular item for responsive comparison'],
-    'url_key' => ['text_value' => 'regular-layout-test'],
+    'name' => ['locale' => $locale, 'text_value' => 'Regular item for responsive comparison'],
+    'url_key' => ['locale' => $locale, 'text_value' => 'regular-layout-review-v112'],
 ]);
 $attribute = app(AttributeRepository::class)->findOneByField('code', 'coming_soon');
 $future->attribute_values()->create(['attribute_id' => $attribute->id, 'boolean_value' => true, 'unique_id' => $future->id.'|'.$attribute->id]);

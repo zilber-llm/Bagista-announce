@@ -126,7 +126,7 @@ it('renders one Notify Me in the native details column instead of purchase contr
     preg_match('/<script[^>]+id="v-product-template"[^>]*>(.*?)<\/script>/s', $html, $match);
     $template = $match[1];
 
-    expect($template)->toMatch('/data-announce-product-information.*?<h1 .*?data-announce-notify-slot.*?<v-announce-notify\b/s')
+    expect($template)->toMatch('/data-announce-product-information.*?<h1\b.*?data-announce-notify-slot.*?<v-announce-notify\b/s')
         ->and($template)->not->toContain('ref="formData"')
         ->and(substr_count($html, '<v-announce-notify '))->toBe(1);
 });

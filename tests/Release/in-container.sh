@@ -60,6 +60,7 @@ echo 'PASS: standalone test failure propagates a nonzero exit status.'
 (
     cd /work/candidate
     "$BAGISTO_ROOT/vendor/bin/pest" --configuration=phpunit.xml --colors=never
+    bash tests/Release/check-unsupported-host.sh
     "$BAGISTO_ROOT/vendor/bin/pint" --config="$BAGISTO_ROOT/pint.json" --test
     find src tests -type f -name '*.php' ! -name '*.blade.php' -print0 | xargs -0 -n1 php -l >/work/lint.log
     printf 'PASS: syntax lint for %s PHP files.\n' "$(wc -l </work/lint.log)"

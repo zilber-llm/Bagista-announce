@@ -18,3 +18,18 @@ The old immediate-failure version guard was present in the previous release, not
 a regression introduced by the new checkout. Responsive layout and extension
 coexistence are follow-up findings on earlier reviewed areas, not evidence that
 all prior fixes failed. Bagisto confirmed the 1.1.1 upgrade and old test suite.
+
+## Evidence on the 1.1.2 candidate
+
+- Fresh, seeded Bagisto 2.5.1 / PHP 8.4 / MariaDB: **54 Pest scenarios / 2,204 assertions**.
+- Separate simulation of a host reporting 2.5.2: **3 Pest scenarios / 14 assertions**,
+  supported-version source restored after the run. The native storefront, login,
+  authenticated dashboard and Artisan worked; guest pages excluded the admin
+  warning and the warning was logged. This does not claim support for 2.5.2.
+- Stock Chromium measurements at **375, 768, 1024 and 1440 px**: zero overflow,
+  real widths equal to the viewport, one native-column form for the announced
+  product, and native purchase on the ordinary product.
+- Direct JS regression passed for card status and failures. The old v1.1.1
+  presence flag, subscriber, campaign and sent delivery all survived the update.
+- Composer manifest valid, export exclusions validated with Git archive, Pint
+  and PHP syntax lint passed.
