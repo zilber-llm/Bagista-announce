@@ -22,7 +22,7 @@ class NotifyController extends Controller
         ]);
 
         return response()->json([
-            'coming_soon_ids' => $comingSoon->visibleAnnouncementIds(array_map('intval', $data['ids'])),
+            'coming_soon_ids' => array_values($comingSoon->visibleAnnouncementIds(array_map('intval', $data['ids']))),
         ])->header('Cache-Control', 'private, no-store');
     }
 

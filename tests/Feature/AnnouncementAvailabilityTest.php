@@ -145,3 +145,16 @@ it('returns only requested storefront announcement flags and bounds the card sta
     $this->getJson(route($route, ['ids' => range(1, 101)]))
         ->assertUnprocessable()->assertJsonValidationErrors('ids');
 });
+
+it('serializes sparse and empty announcement IDs as JSON lists', function () {
+    $status = Mockery::mock(ComingSoon::class);
+    $this->app->instance(ComingSoon::class, $status);
+    $status->shouldReceive('visibleAnnouncementIds')->with([126, 181])->once()->andReturn([2 => 126, 7 => 181]);
+    $status->shouldReceive('visibleAnnouncementIds')->with([198])->once()->andReturn([]);
+
+    foreach ([[126, 181], [198]] as $ids) {
+        $json = $this->getJson(route('shop.announce.card-status', ['ids' => $ids]))->assertOk()->getContent();
+        $result = json_decode($json, false, flags: JSON_THROW_ON_ERROR);
+        expect($result->coming_soon_ids)->toBeArray()->toBe(count($ids) > 1 ? $ids : []);
+    }
+});
