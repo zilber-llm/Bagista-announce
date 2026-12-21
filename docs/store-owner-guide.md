@@ -27,7 +27,7 @@ For an untagged checkout, use the [local installation procedure](../README.md#in
 
 ## Send the release announcement
 
-1. Grant the relevant staff role **Marketing → Announcements**. Within that screen, find the product and open **Subscribers** if you need to inspect the list.
+1. Grant the relevant staff role **the Announcements shortcut in the admin layout**. Within that screen, find the product and open **Subscribers** if you need to inspect the list.
 2. While the product is **still marked Coming Soon**, enter the **Subject** and **Content**, then click **Send**. The number beside Send is the count of eligible recipients. A product without recipients or with a campaign already active cannot start another one.
 3. The worker sends to confirmed subscribers who have not unsubscribed or already been notified. Each announcement includes an unsubscribe link. The subject and content are sent as entered; the surrounding email text follows the recipient's saved language.
 4. To open sales, turn off **Coming soon** and verify stock, price and the purchase controls. This is a separate manual step. Queueing an email does not change the product status, and a mail worker may send before you clear the flag. If you send before the product is purchasable, use wording that gives the actual planned availability.

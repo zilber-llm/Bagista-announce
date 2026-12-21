@@ -3,6 +3,7 @@
 use Norea\Announce\Tests\TestCase;
 use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\Checkout\Facades\Cart;
+use Webkul\Core\Menu;
 use Webkul\Product\Helpers\Indexers\Inventory;
 use Webkul\Product\Models\Product;
 use Webkul\Product\Repositories\ProductAttributeValueRepository;
@@ -89,31 +90,55 @@ it('returns a normal empty basket at checkout when its only product became Comin
     $this->assertDatabaseMissing('orders', ['cart_id' => $cartId]);
 });
 
-it('activates only the current menu section for a restricted administrator', function () {
+it('lets a leaf-only role discover announcements without modifying the native menu', function () {
     $this->loginAsAdminWithPermissions(['dashboard', 'marketing.announcements']);
 
-    $this->get(route('admin.dashboard.index'))->assertOk();
-    $items = menu()->getItems('admin');
-    expect($items->firstWhere('key', 'dashboard')->isActive())->toBeTrue()
-        ->and($items->firstWhere('key', 'marketing')->isActive())->toBeFalse()
+    $dashboard = $this->get(route('admin.dashboard.index'))->assertOk()->getContent();
+    expect($dashboard)->toContain('data-announce-shortcut')
+        ->not->toMatch('/<a[^>]*data-announce-shortcut[^>]*aria-current="page"/s');
+    expect(menu()::class)->toBe(Menu::class)
         ->and(menu()->getCurrentActiveMenu('admin')->key)->toBe('dashboard');
 
-    $this->get(route('admin.marketing.announcements.index'))->assertOk();
-    $items = menu()->getItems('admin');
-    expect($items->firstWhere('key', 'dashboard')->isActive())->toBeFalse()
-        ->and($items->firstWhere('key', 'marketing')->isActive())->toBeTrue()
-        ->and(menu()->getCurrentActiveMenu('admin')->key)->toBe('marketing.announcements');
+    foreach ([
+        route('admin.marketing.announcements.index'),
+        route('admin.marketing.announcements.subscribers', $this->announcedProduct()->id),
+    ] as $url) {
+        Webkul\Core\Facades\Menu::clearResolvedInstance(Menu::class);
+        $page = $this->get($url)->assertOk()->getContent();
+        expect($page)->toMatch('/<a[^>]*data-announce-shortcut[^>]*aria-current="page"/s')
+            ->and(menu()->getCurrentKey())->not->toBe('dashboard');
+    }
 
-    $this->get(route('admin.marketing.announcements.subscribers', $this->announcedProduct()->id))->assertOk();
-    expect(menu()->getCurrentActiveMenu('admin')->key)->toBe('marketing.announcements');
+    $this->get(route('admin.marketing.promotions.catalog_rules.index'))->assertUnauthorized();
 });
 
-it('renders Notify Me in product information rather than above the breadcrumbs', function () {
+it('does not render the announcements shortcut for an administrator without its permission', function () {
+    $this->loginAsAdminWithPermissions(['dashboard']);
+
+    $this->get(route('admin.dashboard.index'))->assertOk()->assertDontSee('data-announce-shortcut', false);
+});
+
+it('renders one Notify Me in the native details column instead of purchase controls', function () {
     $product = $this->announcedProduct();
     app(Inventory::class)->reindexRows(collect([$product]));
 
     $html = $this->get(route('shop.product_or_category.index', $product->url_key))->assertOk()->getContent();
+    preg_match('/<script[^>]+id="v-product-template"[^>]*>(.*?)<\/script>/s', $html, $match);
+    $template = $match[1];
 
-    expect($html)->toMatch('/<section[^>]*data-announce-product-information[^>]*>.*?<\/v-product>.*?<v-announce-notify .*?<\/section>/s')
+    expect($template)->toMatch('/data-announce-product-information.*?<h1 .*?data-announce-notify-slot.*?<v-announce-notify\b/s')
+        ->and($template)->not->toContain('ref="formData"')
         ->and(substr_count($html, '<v-announce-notify '))->toBe(1);
+});
+
+it('keeps the original position only as a custom-theme fallback', function () {
+    $product = $this->announcedProduct();
+
+    $defaultHook = (string) view_render_event('bagisto.shop.products.view.before', [
+        'product' => $product, 'announceNotifyInProductInformation' => true,
+    ]);
+    $customHook = (string) view_render_event('bagisto.shop.products.view.before', ['product' => $product]);
+
+    expect($defaultHook)->not->toContain('<v-announce-notify ')
+        ->and($customHook)->toContain('<v-announce-notify ');
 });

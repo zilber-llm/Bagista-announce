@@ -139,7 +139,7 @@
                 </div>
 
                 <a v-if="isComingSoon" :href="'{{ route('shop.product_or_category.index', ':slug') }}'.replace(':slug', product.url_key)" class="primary-button">
-                    @lang('announce::app.shop.soon-button')
+                    {{ trans(app(\Norea\Announce\Services\AnnouncementSettings::class)->enabled() ? 'announce::app.shop.soon-button' : 'announce::app.shop.soon-badge') }}
                 </a>
 
                 {!! view_render_event('bagisto.shop.components.products.card.price.after') !!}
@@ -289,7 +289,7 @@
                 </div>
 
                 <a v-if="isComingSoon" :href="'{{ route('shop.product_or_category.index', ':slug') }}'.replace(':slug', product.url_key)" class="primary-button">
-                    @lang('announce::app.shop.soon-button')
+                    {{ trans(app(\Norea\Announce\Services\AnnouncementSettings::class)->enabled() ? 'announce::app.shop.soon-button' : 'announce::app.shop.soon-badge') }}
                 </a>
 
                 {!! view_render_event('bagisto.shop.components.products.card.price.after') !!}

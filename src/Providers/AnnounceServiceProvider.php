@@ -9,12 +9,9 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\ValidationException;
-use Norea\Announce\Checkout\AnnouncementCart;
+use Norea\Announce\Checkout\AnnouncementCartIntegration;
 use Norea\Announce\Services\ComingSoon;
-use Norea\Announce\Support\AnnouncementMenu;
 use Norea\Announce\Support\HostCompatibility;
-use Webkul\Checkout\Cart;
-use Webkul\Core\Menu;
 use Webkul\Theme\ViewRenderEventManager;
 
 class AnnounceServiceProvider extends ServiceProvider
@@ -33,10 +30,7 @@ class AnnounceServiceProvider extends ServiceProvider
 
         $this->app->register(EventServiceProvider::class);
 
-        $this->app->bind(Cart::class, AnnouncementCart::class);
-        $this->app->bind(Menu::class, AnnouncementMenu::class);
-
-        $this->mergeConfigFrom(__DIR__.'/../Config/admin-menu.php', 'menu.admin');
+        $this->mergeConfigFrom(__DIR__.'/../Config/system.php', 'core');
         $this->mergeConfigFrom(__DIR__.'/../Config/acl.php', 'acl');
 
         $this->app->booting(function () {
@@ -66,7 +60,7 @@ class AnnounceServiceProvider extends ServiceProvider
             Limit::perHour(3)->by('announce-email:'.hash('sha256', mb_strtolower(trim(is_string($request->input('email')) ? $request->input('email') : '')))),
         ]);
 
-        Event::listen('checkout.cart.add.before', fn ($productId) => app(ComingSoon::class)->guardCart((int) $productId));
+        app(AnnouncementCartIntegration::class)->register();
 
         $this->app->booted(function () {
             View::prependNamespace('shop', __DIR__.'/../Resources/views/shop');
@@ -104,7 +98,7 @@ class AnnounceServiceProvider extends ServiceProvider
                 app(ComingSoon::class)->guardCart((int) $productId);
             } catch (ValidationException $exception) {
                 throw $exception;
-            } catch (\\Throwable) {
+            } catch (\Throwable) {
                 // Inactive on unsupported schema. Admin notice explains the recovery.
             }
         });

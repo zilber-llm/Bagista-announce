@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\URL;
 use Norea\Announce\Jobs\SendConfirmation;
 use Norea\Announce\Models\Subscriber;
 use Norea\Announce\Services\CampaignService;
+use Norea\Announce\Services\ComingSoon;
 use Norea\Announce\Tests\TestCase;
 use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\Theme\Facades\Themes;

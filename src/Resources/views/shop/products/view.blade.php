@@ -68,19 +68,9 @@
     @endif
 
     <!-- Product Information Vue Component -->
-    @if ($announceComingSoon)
-        <section data-announce-product-information>
-    @endif
-        <v-product>
-            <x-shop::shimmer.products.view />
-        </v-product>
-
-        @if ($announceComingSoon)
-            <div class="container px-15 max-1180:px-4">
-                {!! view_render_event('norea.announce.shop.product-information', ['product' => $product]) !!}
-            </div>
-        </section>
-        @endif
+    <v-product>
+        <x-shop::shimmer.products.view />
+    </v-product>
 
     <!-- Information Section -->
     <div class="1180:mt-20">
@@ -280,6 +270,9 @@
             type="text/x-template"
             id="v-product-template"
         >
+            @if ($announceComingSoon)
+                <div>
+            @else
             <x-shop::form
                 v-slot="{ meta, errors, handleSubmit }"
                 as="div"
@@ -300,13 +293,18 @@
                         v-model="is_buy_now"
                     >
 
+            @endif
+
                     <div class="container px-15 max-1180:px-0">
                         <div class="mt-12 flex gap-9 max-1180:flex-wrap max-lg:mt-0 max-sm:gap-y-4">
                             <!-- Gallery Blade Inclusion -->
                             @include('shop::products.view.gallery')
 
                             <!-- Details -->
-                            <div class="relative max-w-147.5 max-1180:w-full max-1180:max-w-full max-1180:px-5 max-sm:px-4">
+                            <div
+                                class="relative max-w-147.5 max-1180:w-full max-1180:max-w-full max-1180:px-5 max-sm:px-4"
+                                @if ($announceComingSoon) data-announce-product-information @endif
+                            >
                                 {!! view_render_event('bagisto.shop.products.name.before', ['product' => $product]) !!}
 
                                 <div class="flex justify-between gap-4">
@@ -463,6 +461,10 @@
 
                                         {!! view_render_event('bagisto.shop.products.view.buy_now.after', ['product' => $product]) !!}
                                     @endif
+                                @else
+                                    <div class="mt-8 w-full max-w-117.5 max-sm:mt-4" data-announce-notify-slot>
+                                        {!! view_render_event('norea.announce.shop.product-information', ['product' => $product]) !!}
+                                    </div>
                                 @endunless
 
                                 {!! view_render_event('bagisto.shop.products.view.additional_actions.before', ['product' => $product]) !!}
@@ -494,8 +496,12 @@
                             </div>
                         </div>
                     </div>
+            @if ($announceComingSoon)
+                </div>
+            @else
                 </form>
             </x-shop::form>
+            @endif
 
             <!-- Contact Us Modal -->
             <x-shop::modal ref="contactUsModal">
