@@ -21,7 +21,7 @@ trap 'exit 143' TERM
 docker info >/dev/null
 mkdir -p "$tmp/candidate" "$tmp/legacy" "$tmp/prior"
 # Copy only source and test inputs. Neither local configuration nor Git credentials enter Docker.
-tar -C "$root" -cf - CHANGELOG.md composer.json phpunit.xml src tests | tar -C "$tmp/candidate" -xf -
+tar -C "$root" -cf - .gitattributes CHANGELOG.md composer.json phpunit.xml src tests | tar -C "$tmp/candidate" -xf -
 git -C "$root" archive v1.0.0 | tar -C "$tmp/legacy" -xf -
 git -C "$root" archive v1.1.0 | tar -C "$tmp/prior" -xf -
 if [[ -n ${BAGISTO_RELEASE_ARCHIVE:-} ]]; then

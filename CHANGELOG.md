@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.2
+
+See the [release notes](docs/releases/1.1.2.md) for compatibility, storefront, packaging and upgrade notes.
+
 ## 1.1.1
 
 See the [release notes](docs/releases/1.1.1.md) and [second-review acceptance matrix](docs/marketplace-second-review.md).

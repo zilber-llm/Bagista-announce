@@ -18,4 +18,6 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - run: node tests/Integration/card-status.cjs
+      - run: bash tests/Release/check-dist.sh
       - run: bash tests/Release/run.sh

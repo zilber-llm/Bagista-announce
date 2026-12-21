@@ -139,7 +139,7 @@
                 </div>
 
                 <a v-if="isComingSoon" :href="'{{ route('shop.product_or_category.index', ':slug') }}'.replace(':slug', product.url_key)" class="primary-button">
-                    @lang('announce::app.shop.soon-button')
+                    {{ trans(app(\Norea\Announce\Services\AnnouncementSettings::class)->enabled() ? 'announce::app.shop.soon-button' : 'announce::app.shop.soon-badge') }}
                 </a>
 
                 {!! view_render_event('bagisto.shop.components.products.card.price.after') !!}
@@ -289,7 +289,7 @@
                 </div>
 
                 <a v-if="isComingSoon" :href="'{{ route('shop.product_or_category.index', ':slug') }}'.replace(':slug', product.url_key)" class="primary-button">
-                    @lang('announce::app.shop.soon-button')
+                    {{ trans(app(\Norea\Announce\Services\AnnouncementSettings::class)->enabled() ? 'announce::app.shop.soon-button' : 'announce::app.shop.soon-badge') }}
                 </a>
 
                 {!! view_render_event('bagisto.shop.components.products.card.price.after') !!}
@@ -367,7 +367,7 @@
                             const batch = entries.slice(offset, offset + 100);
                             const params = new URLSearchParams(batch.map(([id]) => ['ids[]', id]));
 
-                            axios.get(@json(route('shop.announce.card-status')), { params })
+                            axios.get(@json(route('shop.announce.card-status')), { params, timeout: 3000 })
                                 .then(({ data }) => {
                                     const announced = new Set(data.coming_soon_ids.map(Number));
 
@@ -411,7 +411,8 @@
                                 if (this.product.id === id) this.isComingSoon = value;
                             })
                             .catch(() => {
-                                // Keep purchase controls unavailable on an unverified card.
+                                // Display the native card if lookup failed. The server still validates cart changes.
+                                if (this.product.id === id) this.isComingSoon = false;
                             });
                     },
                 },

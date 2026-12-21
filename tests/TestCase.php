@@ -19,7 +19,7 @@ abstract class TestCase extends \Tests\TestCase
             throw new \RuntimeException('Tests require a disposable database named announce_*.');
         }
 
-        config(['mail.default' => 'array', 'app.url' => 'http://localhost']);
+        config(['mail.default' => 'array', 'mail.from' => ['address' => 'announcements@example.test', 'name' => 'Announce Tests'], 'app.url' => 'http://localhost']);
     }
 
     public function announcedProduct()

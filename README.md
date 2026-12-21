@@ -12,7 +12,7 @@ This README covers **1.1.1**.
 ## Compatibility
 
 - PHP **8.4+** (`^8.4`), Laravel **13** (`^13.0`). Tested with PHP 8.4.29 and Laravel 13.39.0.
-- Supported Bagisto range: **`>=2.5.1 <2.5.2`**. Only **2.5.1** has been tested. The same range is recorded in `composer.json` under `extra.bagisto`; the provider refuses other host versions.
+- Supported Bagisto range: **`>=2.5.1 <2.5.2`**. Only **2.5.1** has been tested. The same range is recorded in `composer.json` under `extra.bagisto`; Announce does not activate on other host versions; storefront, admin and Artisan keep running. An admin notice and application warning identify the mismatch. If upgrading beyond this supported range, hide existing Coming Soon items before upgrading until a matching Announce release is installed; the fallback add guard cannot guarantee enforcement on an unverified core.
 - Automatic storefront integration supports Bagisto 2.5.1's **standard default theme**. Custom themes require an integration review.
 - A transactional MySQL/MariaDB database and a persistent asynchronous queue. Use the same database connection for Bagisto products and the announcement tables.
 
@@ -38,8 +38,8 @@ php artisan responsecache:clear
 To test an untagged checkout in a disposable Bagisto installation, register it as a path repository and assign the local extension version explicitly:
 
 ```bash
-composer config --json repositories.announce-path '{"type":"path","url":"/absolute/path/to/Bagista-announce","options":{"symlink":true,"versions":{"norea/bagisto-announce":"1.1.1"}}}'
-composer require norea/bagisto-announce:1.1.1
+composer config --json repositories.announce-path '{"type":"path","url":"/absolute/path/to/Bagista-announce","options":{"symlink":true,"versions":{"norea/bagisto-announce":"1.1.2"}}}'
+composer require norea/bagisto-announce:1.1.2
 ```
 
 Then run the same migration and cache-clear commands. The local version applies only to the extension, not to the Bagisto root package.
@@ -100,7 +100,7 @@ The product row lock and unique nullable `active_product_id` permit **one active
 
 ## Administration and extension points
 
-Grant **Marketing → Announcements** (`marketing.announcements`) to a role. `admin-menu.php` and `acl.php` are merged through the provider; all read/write routes use Bagisto's admin middleware and ACL. A package menu adapter supplies structural parents for leaf-only announcement permissions without granting access to other marketing routes.
+Grant **Marketing → Announcements** (`marketing.announcements`) to a role, then use the **Announcements** shortcut in the admin layout. Announce uses Bagisto's ACL and the native admin render event rather than replacing Menu; the shortcut is available to leaf-only roles without granting other marketing access. Under **Configuration → General → Announce** you can disable new opt-ins, customize the form text, or require separate consent. Disabling new opt-ins does not expose Coming Soon items for sale or disable existing unsubscribe links.
 
 The screen uses standard admin forms, paginated announcement cards and a paginated, searchable Subscriber DataGrid. A visible configurable variant that inherits Coming Soon stores its subscribers and counts under its own product ID; campaigns for the parent and variant have separate audiences. Open a row's edit action to change Sent. A manual change sends no mail, does not confirm consent and cannot override an unsubscribe. Editing sent flags is refused while the product has an active campaign. Dates use `core()->formatDate()`; the layout displays flash messages once.
 

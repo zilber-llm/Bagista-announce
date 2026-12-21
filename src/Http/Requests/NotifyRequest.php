@@ -3,6 +3,7 @@
 namespace Norea\Announce\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Norea\Announce\Services\AnnouncementSettings;
 use Norea\Announce\Services\ComingSoon;
 
 class NotifyRequest extends FormRequest
@@ -14,9 +15,24 @@ class NotifyRequest extends FormRequest
 
     public function rules(): array
     {
-        return [
+        $rules = [
             'product_id' => ['required', 'integer', 'exists:products,id'],
             'email' => ['required', 'email:rfc', 'max:255'],
+        ];
+
+        if (app(AnnouncementSettings::class)->consentRequired()) {
+            $rules['consent'] = ['required', 'accepted'];
+        }
+
+        return $rules;
+    }
+
+    /** Describe the action needed rather than exposing internal field names. */
+    public function messages(): array
+    {
+        return [
+            'consent.required' => trans('announce::settings.consent-error'),
+            'consent.accepted' => trans('announce::settings.consent-error'),
         ];
     }
 
@@ -28,7 +44,14 @@ class NotifyRequest extends FormRequest
     public function after(): array
     {
         return [function ($validator) {
-            if (! $validator->errors()->any() && ! app(ComingSoon::class)->canSubscribe((int) $this->input('product_id'))) {
+            if ($validator->errors()->any()) {
+                return;
+            }
+
+            if (
+                ! app(AnnouncementSettings::class)->enabled()
+                || ! app(ComingSoon::class)->canSubscribe((int) $this->input('product_id'))
+            ) {
                 $validator->errors()->add('product_id', trans('announce::app.shop.unavailable'));
             }
         }];
