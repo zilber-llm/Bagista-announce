@@ -5,10 +5,10 @@ namespace Norea\Announce\Http\Controllers\Admin;
 use Norea\Announce\DataGrids\SubscriberDataGrid;
 use Norea\Announce\Http\Requests\CampaignRequest;
 use Norea\Announce\Http\Requests\SubscribersRequest;
+use Norea\Announce\Repositories\AnnouncementProductRepository;
 use Norea\Announce\Repositories\CampaignRepository;
 use Norea\Announce\Repositories\SubscriberRepository;
 use Norea\Announce\Services\CampaignService;
-use Norea\Announce\Services\ComingSoon;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Product\Repositories\ProductRepository;
 
@@ -19,22 +19,21 @@ class AnnouncementController extends Controller
         protected CampaignRepository $campaigns,
         protected SubscriberRepository $subscribers,
         protected CampaignService $service,
-        protected ComingSoon $comingSoon,
+        protected AnnouncementProductRepository $announcements,
     ) {}
 
     public function index()
     {
-        $cards = [];
+        $cards = $this->announcements->announcedPage();
+        $ids = $cards->getCollection()->modelKeys();
+        $counts = $this->subscribers->eligibleCounts($ids);
+        $campaigns = $this->campaigns->latestForProducts($ids);
 
-        foreach ($this->comingSoon->productIds() as $id) {
-            if ($product = $this->products->find($id)) {
-                $cards[] = [
-                    'product' => $product,
-                    'pending' => $this->service->eligible($id)->count(),
-                    'last' => $this->campaigns->getModel()->newQuery()->where('product_id', $id)->latest('id')->first(),
-                ];
-            }
-        }
+        $cards->through(fn ($product) => [
+            'product' => $product,
+            'pending' => (int) ($counts[$product->id] ?? 0),
+            'last' => $campaigns->get($product->id),
+        ]);
 
         return view('announce::admin.announcements.index', compact('cards'));
     }
@@ -56,7 +55,7 @@ class AnnouncementController extends Controller
         }
 
         $subscriber = request()->filled('subscriber')
-            ? $this->subscribers->getModel()->newQuery()->where('product_id', $product)->findOrFail(request()->integer('subscriber'))
+            ? $this->subscribers->forProduct($product)->findOrFail(request()->integer('subscriber'))
             : null;
 
         return view('announce::admin.announcements.subscribers', compact('product', 'subscriber'));

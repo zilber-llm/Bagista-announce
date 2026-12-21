@@ -12,11 +12,20 @@ class EventServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Event::listen('bagisto.shop.products.view.before', function (ViewRenderEventManager $event) {
-            $product = $event->getParam('product');
-
-            if ($product && app(ComingSoon::class)->enabled((int) $product->id)) {
-                $event->addTemplate('announce::components.notify');
+            if (! $event->getParam('announceNotifyInProductInformation')) {
+                $this->addNotifyForm($event);
             }
         });
+
+        Event::listen('norea.announce.shop.product-information', fn (ViewRenderEventManager $event) => $this->addNotifyForm($event));
+    }
+
+    protected function addNotifyForm(ViewRenderEventManager $event): void
+    {
+        $product = $event->getParam('product');
+
+        if ($product && app(ComingSoon::class)->canSubscribe((int) $product->id)) {
+            $event->addTemplate('announce::components.notify');
+        }
     }
 }

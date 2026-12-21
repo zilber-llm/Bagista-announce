@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1
+
+See the [release notes](docs/releases/1.1.1.md) and [second-review acceptance matrix](docs/marketplace-second-review.md).
+
 ## 1.1.0
 
 See the [release notes](docs/releases/1.1.0.md) for the merchant-facing changes and upgrade guidance.

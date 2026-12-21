@@ -28,7 +28,7 @@ class NotifyRequest extends FormRequest
     public function after(): array
     {
         return [function ($validator) {
-            if (! $validator->errors()->any() && ! app(ComingSoon::class)->enabled((int) $this->input('product_id'))) {
+            if (! $validator->errors()->any() && ! app(ComingSoon::class)->canSubscribe((int) $this->input('product_id'))) {
                 $validator->errors()->add('product_id', trans('announce::app.shop.unavailable'));
             }
         }];

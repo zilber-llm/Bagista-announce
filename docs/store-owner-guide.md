@@ -8,7 +8,7 @@ Announce lets shoppers subscribe to a release announcement for a Coming Soon pro
 - Configure a persistent queue, a supervised worker, and the shop's mail transport. The worker must share the shop's app URL, key, database and mail settings; otherwise signed confirmation and unsubscribe links can fail.
 - Try installation or upgrade on staging first. The default storefront theme is supported automatically. See [theme compatibility](../README.md#installation) before using a customized storefront.
 
-After `v1.1.0` is available on Packagist, run from the seeded Bagisto installation:
+After `v1.1.1` is available on Packagist, run from the seeded Bagisto installation:
 
 ```bash
 composer require norea/bagisto-announce:^1.1
@@ -22,7 +22,7 @@ For an untagged checkout, use the [local installation procedure](../README.md#in
 ## Set up a Coming Soon product
 
 1. Open a product in Bagisto admin, enable **Coming soon**, and save. This setting is off by default. Keep the product visible on the storefront if shoppers should find its preview.
-2. Open the product as a shopper. On the default theme, the price and buying controls are hidden and **Notify me** is shown. The server blocks purchases while the flag is on even if a custom theme still shows buying controls.
+2. Open the product as a shopper. On the default theme, the price and buying controls are hidden and **Notify me** is shown. The server blocks purchases while the flag is on even if a custom theme still shows buying controls. If a product in a cart changes to Coming Soon, only the affected line is removed; other items remain available.
 3. Request a notification using a test address. Follow the confirmation link in the email. An unconfirmed address does not count as an eligible recipient. The link expires after 48 hours.
 
 ## Send the release announcement
@@ -34,7 +34,9 @@ For an untagged checkout, use the [local installation procedure](../README.md#in
 
 **Pending** means queued. **Processing** means the worker is handling the campaign. **Sent** means the SMTP transport accepted a message, not that it reached the inbox. Following a terminal failure, fix the mail issue and start a new campaign for remaining eligible recipients if the product is still Coming Soon. If sales are already open, do not toggle Coming Soon merely to retry the campaign: it would block purchases again. A manual adjustment to the **Sent** field changes the record only; it sends no mail and does not establish consent.
 
-## Upgrade from 1.0.0 or remove the extension
+## Upgrade or remove the extension
+
+For 1.1.0 → 1.1.1, follow the [current upgrade steps](releases/1.1.1.md#upgrade). The legacy migration notes below apply to 1.0.0.
 
 Back up the database, published configuration and customized views. Stop new campaign launches, let old jobs finish, and stop the old workers before changing versions. The upgrade refuses to proceed if there are unfinished legacy campaigns or records referencing missing products. Resolve the cause and retry; the migration does not silently delete those records.
 

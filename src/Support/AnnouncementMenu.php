@@ -7,19 +7,33 @@ use Illuminate\Support\Str;
 use Webkul\Core\Menu;
 use Webkul\Core\Menu\MenuItem;
 
-/** Supply structural parents when a role grants only the announcement leaf. */
 class AnnouncementMenu extends Menu
 {
+    /** Null defers to Bagisto; an empty key means the current route matches no granted menu item. */
     protected ?string $announcementCurrentKey = null;
 
+    /** Include structural parents without granting their routes to leaf-only roles. */
     public function getItems(?string $area = null): Collection
     {
-        if ($area !== self::ADMIN || ! bouncer()->hasPermission('marketing.announcements') || bouncer()->hasPermission('marketing')) {
+        $this->announcementCurrentKey = null;
+
+        if (
+            $area !== self::ADMIN
+            || ! bouncer()->hasPermission('marketing.announcements')
+            || bouncer()->hasPermission('marketing')
+        ) {
             return parent::getItems($area);
         }
 
         $config = collect(config('menu.admin'))->keyBy('key');
         $selected = $config->filter(fn ($item) => bouncer()->hasPermission($item['key']));
+
+        $route = request()->route()?->getName() ?? '';
+        $this->announcementCurrentKey = $selected->filter(function (array $item) use ($route) {
+            $section = Str::beforeLast($item['route'], '.index');
+
+            return $route === $item['route'] || str_starts_with($route, $section.'.');
+        })->sortByDesc(fn (array $item) => strlen($item['route']))->keys()->first() ?? '';
 
         foreach ($selected->keys() as $key) {
             while (str_contains($key, '.')) {
@@ -31,14 +45,35 @@ class AnnouncementMenu extends Menu
             }
         }
 
-        $this->announcementCurrentKey = 'marketing.announcements';
-
         return $this->buildItems($selected, '');
     }
 
     public function getCurrentKey(): string
     {
         return $this->announcementCurrentKey ?? parent::getCurrentKey();
+    }
+
+    public function getCurrentActiveMenu(?string $area = null): ?MenuItem
+    {
+        $items = $this->getItems($area);
+
+        if ($this->announcementCurrentKey === null) {
+            return parent::getCurrentActiveMenu($area);
+        }
+
+        $key = implode('.', array_slice(explode('.', $this->announcementCurrentKey), 0, 2));
+
+        foreach ($items as $item) {
+            if ($item->key === $key) {
+                return $item;
+            }
+
+            if ($tab = $item->getChildren()->firstWhere('key', $key)) {
+                return $tab;
+            }
+        }
+
+        return null;
     }
 
     protected function buildItems(Collection $items, string $parent): Collection

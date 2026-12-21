@@ -2,12 +2,12 @@
 
 Coming-soon products, confirmed email subscriptions and queued release announcements for Bagisto. Composer package: **`norea/bagisto-announce`** (MIT).
 
-This README covers **1.1.0**.
+This README covers **1.1.1**.
 
 - [Store owner guide](docs/store-owner-guide.md): installation, daily workflow and upgrades.
-- [Release notes](docs/releases/1.1.0.md): changes and compatibility.
+- [Release notes](docs/releases/1.1.1.md): changes and compatibility.
 - [Automated tests](docs/automated-tests.md): how to run them, what they cover and what was verified.
-- [Marketplace checklist](docs/marketplace-checklist.md): review traceability.
+- [Marketplace checklist](docs/marketplace-checklist.md) and [second-review acceptance matrix](docs/marketplace-second-review.md): review traceability.
 
 ## Compatibility
 
@@ -26,7 +26,7 @@ The manifest requires only PHP and Laravel, records the Bagisto range as metadat
 
 Install and seed Bagisto **before** installing Announce. The extension adds a product attribute using the seeded Bagisto attribute family.
 
-Once tag `v1.1.0` is available on Packagist, use:
+Once tag `v1.1.1` is available on Packagist, use:
 
 ```bash
 composer require norea/bagisto-announce:^1.1
@@ -38,8 +38,8 @@ php artisan responsecache:clear
 To test an untagged checkout in a disposable Bagisto installation, register it as a path repository and assign the local extension version explicitly:
 
 ```bash
-composer config --json repositories.announce-path '{"type":"path","url":"/absolute/path/to/Bagista-announce","options":{"symlink":true,"versions":{"norea/bagisto-announce":"1.1.0"}}}'
-composer require norea/bagisto-announce:1.1.0
+composer config --json repositories.announce-path '{"type":"path","url":"/absolute/path/to/Bagista-announce","options":{"symlink":true,"versions":{"norea/bagisto-announce":"1.1.1"}}}'
+composer require norea/bagisto-announce:1.1.1
 ```
 
 Then run the same migration and cache-clear commands. The local version applies only to the extension, not to the Bagisto root package.
@@ -49,11 +49,15 @@ No core edits, theme edits, manual Blade includes or CSRF exemptions are require
 - `shop::products.view` (`products/view.blade.php`).
 - `shop::components.products.card` (`components/products/card.blade.php`).
 
-Coming-soon pages omit prices, quantities, Add to Cart and Buy Now; catalog cards link to Notify Me. Price-offer structured data is omitted on coming-soon detail pages. The Notify Me form is added via the `bagisto.shop.products.view.before` render event, outside the cart form.
+Coming-soon pages omit prices, quantities, Add to Cart and Buy Now; catalog cards link to Notify Me. Price-offer structured data is omitted on coming-soon detail pages. The default product template places the Notify Me render event in the product information, outside the cart form. The package still listens to `bagisto.shop.products.view.before` as a fallback for custom themes.
 
 A custom theme's own copies take precedence; if it omits the render event, add it to the theme to show Notify Me. The server-side cart and checkout guard still applies even when a theme renders its own buying controls. Other extensions overriding the same views can conflict; check the rendered storefront and reconcile competing overrides before deployment.
 
 The source templates and standard translated labels derive from Bagisto 2.5.1 (MIT); see [the retained upstream license](docs/BAGISTO-LICENSE). They must be reviewed against upstream before widening compatibility.
+
+## Upgrade from 1.1.0
+
+Back up the database, finish existing queue work and follow the [1.1.1 release notes](docs/releases/1.1.1.md#upgrade). Update Composer dependencies, run migrations, clear caches and restart the workers.
 
 ## Upgrade from 1.0.0
 
@@ -86,11 +90,11 @@ php artisan queue:restart
 
 Use a persistent queue, never `sync` for production sending. The queue's `retry_after` must exceed the worker timeout. Configure an SMTP timeout below the worker timeout. The worker must share the application's URL, key, database and mail configuration. All testing should use a local SMTP receiver such as Mailpit and synthetic addresses.
 
-A confirmation job contains a signed link expiring after 48 hours. Duplicate requests do not create duplicate subscribers or repeatedly mail confirmations; another confirmation may be requested after 24 hours. Limits are 10 requests/minute/IP and 3/hour/normalized email. Storefront `web`/`shop` middleware supplies sessions, CSRF and the current channel's locale; a client-supplied language is not trusted independently of that middleware.
+A confirmation job contains a signed link expiring after 48 hours. Duplicate requests do not create duplicate subscribers or repeatedly mail confirmations; another confirmation may be requested after 24 hours. An unsubscribed reader may immediately start a fresh opt-in within the same request limits. Limits are 10 requests/minute/IP and 3/hour/normalized email. Storefront `web`/`shop` middleware supplies sessions, CSRF and the current channel's locale; a client-supplied language is not trusted independently of that middleware.
 
 Only confirmed, not-unsubscribed, not-notified subscriptions are eligible for a release campaign. Each message contains a signed unsubscribe link. The worker uses each subscriber's saved locale and restores its previous locale in `finally`, including transport failures. Admin-authored subject/body are sent verbatim as plain text; the email layout and actions use the recipient's locale. Email is normalized to lowercase and plain-text content is escaped before rendering.
 
-The product row lock and unique nullable `active_product_id` permit **one active campaign per product**. A durable per-campaign/per-subscriber delivery snapshot survives retries. Worker attempts skip successful deliveries and recheck confirmation/unsubscribe immediately before sending. Completion releases the product; a terminal failed job also releases it. After terminal failure, start a new campaign for remaining eligible subscribers; retrying the old inactive job is a no-op.
+The product row lock and unique nullable `active_product_id` permit **one active campaign per product**. A durable per-campaign/per-subscriber delivery snapshot survives retries. Worker attempts skip successful deliveries and recheck confirmation/unsubscribe immediately before sending. Recipients are queued in bounded batches. If queue submission fails, the campaign is marked failed and releases its product lock. Once submitted, batches retry independently; terminal batch failure releases the lock when no pending batches remain. Then start a new campaign for any remaining eligible subscribers; retrying the old inactive job is a no-op.
 
 **Sent** means the transport accepted the message, not that it reached the inbox. This timestamp is set inside the worker only after synchronous transport acknowledgement; putting a job on the queue does not set it. There is no second queue layer inside the mailable. Null/cancelled transport responses and exceptions leave the recipient pending. Ordinary retries and duplicate job execution skip committed successes. SMTP cannot provide an exactly-once guarantee across a process crash after external acceptance and before the database commit; reconciliation is required in that narrow ambiguity window.
 
@@ -98,7 +102,7 @@ The product row lock and unique nullable `active_product_id` permit **one active
 
 Grant **Marketing → Announcements** (`marketing.announcements`) to a role. `admin-menu.php` and `acl.php` are merged through the provider; all read/write routes use Bagisto's admin middleware and ACL. A package menu adapter supplies structural parents for leaf-only announcement permissions without granting access to other marketing routes.
 
-The screen uses standard admin forms and a paginated, searchable Subscriber DataGrid. Open a row's edit action to change Sent. A manual change sends no mail, does not confirm consent and cannot override an unsubscribe. Editing sent flags is refused while the product has an active campaign. Dates use `core()->formatDate()`; the layout displays flash messages once.
+The screen uses standard admin forms, paginated announcement cards and a paginated, searchable Subscriber DataGrid. A visible configurable variant that inherits Coming Soon stores its subscribers and counts under its own product ID; campaigns for the parent and variant have separate audiences. Open a row's edit action to change Sent. A manual change sends no mail, does not confirm consent and cannot override an unsubscribe. Editing sent flags is refused while the product has an active campaign. Dates use `core()->formatDate()`; the layout displays flash messages once.
 
 The package registers Contracts, Proxies and Repositories through a Concord `ModuleServiceProvider`. Models use explicit `$fillable` lists. Controllers, jobs and views do not query the DB facade directly.
 
@@ -108,9 +112,9 @@ Events:
 - `announce.campaign.before` / `announce.campaign.after`: campaign creation / completed campaign.
 - `announce.campaign.send.before` / `announce.campaign.send.after`: individual transport send.
 
-Listeners run within the relevant transaction; use after-commit listeners for external effects. Exceptions in listeners fail that transaction. Cart protection uses `checkout.cart.add.before`, checks every prepared composite line before persistence through the package Cart subclass, and rechecks existing carts during validation.
+Before-hooks run within the relevant transaction. The post-send and campaign completion hooks run after commit; their exceptions are reported without reversing the recorded delivery or campaign state. Cart protection uses `checkout.cart.add.before` and checks every prepared composite line before persistence. Cart validation now removes only lines that became unavailable, so shoppers can continue with the remaining items.
 
-Public routes: `shop.announce.notify`, `shop.announce.confirm`, `shop.announce.unsubscribe`. Admin routes start with `admin.marketing.announcements`, with `index`, `send`, `subscribers`, and `subscribers.update` suffixes. The old route **names** are replaced; the main admin URL remains unchanged.
+Public routes: `shop.announce.card-status`, `shop.announce.notify`, `shop.announce.confirm`, `shop.announce.unsubscribe`. Admin routes start with `admin.marketing.announcements`, with `index`, `send`, `subscribers`, and `subscribers.update` suffixes. The old route **names** are replaced; the main admin URL remains unchanged.
 
 ## Rollback and removal
 
@@ -120,13 +124,13 @@ For permanent removal, stop/drain workers, export the tables and attribute value
 
 ## Tests
 
-Run the release checks from a Git checkout with the `v1.0.0` tag and Docker available:
+Run the release checks from a Git checkout with both the `v1.0.0` and `v1.1.0` tags and Docker available:
 
 ```bash
 bash tests/Release/run.sh
 ```
 
-The runner starts an isolated PHP 8.4 container and MariaDB database, with no published ports or access to a shop database. It downloads the Bagisto 2.5.1 tag archive, checks the Composer lock, installs the candidate, runs Pest/Pint/PHP lint, tests an actual queue worker with a local SMTP failure and retry, uninstalls the extension, then installs 1.0.0 and verifies the upgrade, migration preflights and rollback/reapply. GitHub Actions uses the same command. No remote tests are triggered by running it locally.
+The runner starts an isolated PHP 8.4 container and MariaDB database, with no published ports or access to a shop database. It downloads the Bagisto 2.5.1 tag archive, checks the Composer lock, installs the candidate, runs Pest/Pint/PHP lint, tests an actual queue worker with a local SMTP failure and retry, uninstalls the extension and verifies upgrades from 1.1.0 and 1.0.0, including legacy migration preflights and rollback/reapply. GitHub Actions uses the same command. No remote tests are triggered by running it locally.
 
 Feature tests follow Bagisto's Pest conventions and run against an installed, seeded disposable host. Database names must start with `announce_`; never use a real shop database. Install this package into that host and run its migrations first. `BAGISTO_ROOT` selects the test host; it is unrelated to Composer root-version resolution.
 
