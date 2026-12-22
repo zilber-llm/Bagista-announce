@@ -19,11 +19,20 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 
 docker info >/dev/null
-mkdir -p "$tmp/candidate" "$tmp/legacy" "$tmp/prior"
+mkdir -p "$tmp/candidate" "$tmp/distribution" "$tmp/legacy" "$tmp/priors"
 # Copy only source and test inputs. Neither local configuration nor Git credentials enter Docker.
-tar -C "$root" -cf - .gitattributes CHANGELOG.md composer.json phpunit.xml src tests | tar -C "$tmp/candidate" -xf -
+git -C "$root" archive HEAD | tar -C "$tmp/distribution" -xf -
+# Test harness is separate; merchant installation always comes from the exported tree.
+tar -C "$root" -cf - .gitattributes CHANGELOG.md composer.json phpunit.xml src tests docs README.md | tar -C "$tmp/candidate" -xf -
 git -C "$root" archive v1.0.0 | tar -C "$tmp/legacy" -xf -
-git -C "$root" archive v1.1.0 | tar -C "$tmp/prior" -xf -
+# Discover released versions instead of freezing a single previous version.
+while IFS= read -r tag; do
+    [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ && "$tag" != v1.0.0 ]] || continue
+    mkdir -p "$tmp/priors/${tag#v}"
+    git -C "$root" archive "$tag" | tar -C "$tmp/priors/${tag#v}" -xf -
+done < <(git -C "$root" tag --list 'v*' --sort=version:refname)
+test -d "$tmp/priors/1.1.0"
+test -d "$tmp/priors/1.1.1"
 if [[ -n ${BAGISTO_RELEASE_ARCHIVE:-} ]]; then
     cp "$BAGISTO_RELEASE_ARCHIVE" "$tmp/bagisto.tar.gz"
 fi
