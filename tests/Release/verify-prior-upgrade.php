@@ -16,7 +16,11 @@ if (config('database.connections.mysql.host') !== 'release-db'
     throw new RuntimeException('Run this verifier only in the isolated release-test container.');
 }
 
-$path = '/work/v110-upgrade-fixture.json';
+$version = $argv[2] ?? '1.1.0';
+if (! preg_match('/^\d+\.\d+\.\d+$/D', $version)) {
+    throw new RuntimeException('Expected a stable version.');
+}
+$path = '/work/upgrade-fixture-'.$version.'.json';
 
 $snapshot = static fn (array $ids): array => [
     'product' => (int) $ids['product'],
@@ -24,6 +28,7 @@ $snapshot = static fn (array $ids): array => [
     'subscriber' => (array) DB::table('announce_subscribers')->find($ids['subscriber']),
     'campaign' => (array) DB::table('announce_campaigns')->find($ids['campaign']),
     'delivery' => (array) DB::table('announce_deliveries')->find($ids['delivery']),
+    'settings' => DB::table('core_config')->whereIn('id', $ids['settings'] ?? [])->orderBy('id')->get()->map(fn ($row) => (array) $row)->all(),
 ];
 
 if (($argv[1] ?? '') === 'seed') {
@@ -39,29 +44,46 @@ if (($argv[1] ?? '') === 'seed') {
         'unique_id' => $product->id.'|'.$attribute->id,
     ]);
     $subscriber = Subscriber::create([
-        'product_id' => $product->id, 'email' => 'v110-upgrade@example.test', 'locale' => 'en',
+        'product_id' => $product->id, 'email' => 'upgrade-'.$version.'@example.test', 'locale' => 'en',
         'confirmed_at' => '2026-01-01 11:00:00', 'notified_at' => '2026-01-01 12:00:00',
     ]);
     $campaign = Campaign::create([
-        'product_id' => $product->id, 'subject' => 'Synthetic v1.1.0 upgrade',
+        'product_id' => $product->id, 'subject' => 'Synthetic '.$version.' upgrade',
         'body' => 'Previously sent', 'status' => 'done', 'sent_count' => 1,
     ]);
     $delivery = Delivery::create([
         'campaign_id' => $campaign->id, 'subscriber_id' => $subscriber->id, 'status' => 'sent',
         'sent_at' => '2026-01-01 12:00:00',
     ]);
+    $settings = [];
+    foreach (config('core') as $group) {
+        if (! str_starts_with((string) ($group['name'] ?? ''), 'announce::')) {
+            continue;
+        }
+        foreach ($group['fields'] ?? [] as $field) {
+            $code = $group['key'].'.'.$field['name'];
+            $value = match ($field['type']) {
+                'boolean' => '1',
+                'text', 'textarea' => 'Previous version '.$version,
+                default => throw new RuntimeException('Declare an upgrade fixture for '.$code),
+            };
+            $scope = ['code' => $code, 'channel_code' => ! empty($field['channel_based']) ? core()->getCurrentChannelCode() : null, 'locale_code' => ! empty($field['locale_based']) ? app()->getLocale() : null];
+            DB::table('core_config')->updateOrInsert($scope, ['value' => $value, 'updated_at' => now()]);
+            $settings[] = DB::table('core_config')->where($scope)->value('id');
+        }
+    }
     $ids = [
         'product' => $product->id, 'subscriber' => $subscriber->id,
-        'campaign' => $campaign->id, 'delivery' => $delivery->id,
+        'campaign' => $campaign->id, 'delivery' => $delivery->id, 'settings' => $settings,
     ];
     $data = $snapshot($ids);
 
     if (! $data['flag'] || ! $data['subscriber'] || ! $data['campaign'] || ! $data['delivery']) {
-        throw new RuntimeException('v1.1.0 fixture was not fully seeded.');
+        throw new RuntimeException('Prior fixture was not fully seeded.');
     }
 
     file_put_contents($path, json_encode(['ids' => $ids, 'data' => $data], JSON_THROW_ON_ERROR));
-    echo "PASS: v1.1.0 fixture created with an accepted delivery.\n";
+    echo "PASS: v{$version} fixture created with an accepted delivery.\n";
 
     return;
 }
@@ -78,8 +100,14 @@ foreach (['subscriber', 'campaign', 'delivery'] as $record) {
     $current[$record] = array_intersect_key($current[$record], $fixture['data'][$record]);
 }
 
+foreach ($current['settings'] as $index => $setting) {
+    if (isset($fixture['data']['settings'][$index])) {
+        $current['settings'][$index] = array_intersect_key($setting, $fixture['data']['settings'][$index]);
+    }
+}
+
 if ($current !== $fixture['data']) {
     throw new RuntimeException('Upgrade changed an existing Coming Soon flag, subscriber, campaign or accepted delivery.');
 }
 
-echo "PASS: upgrade from v1.1.0 preserved the flag, subscription, campaign and accepted delivery.\n";
+echo "PASS: upgrade from v{$version} preserved the flag, subscription, campaign and accepted delivery.\n";

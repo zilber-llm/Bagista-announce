@@ -1,3 +1,3 @@
 <?php
 
-return ['name' => 'Norea Announce', 'version' => '1.1.2'];
+return ['name' => 'Norea Announce', 'version' => '1.1.3'];

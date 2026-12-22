@@ -20,7 +20,7 @@
 
         .announce-notify-fields {
             display: grid;
-            grid-template-columns: minmax(0, 1fr) minmax(0, max-content);
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
             align-items: end;
             gap: .75rem;
         }

@@ -367,7 +367,7 @@
                             const batch = entries.slice(offset, offset + 100);
                             const params = new URLSearchParams(batch.map(([id]) => ['ids[]', id]));
 
-                            axios.get(@json(route('shop.announce.card-status')), { params, timeout: 3000 })
+                            axios.get(@json(route('shop.announce.card_status')), { params, timeout: 3000 })
                                 .then(({ data }) => {
                                     const announced = new Set(data.coming_soon_ids.map(Number));
 

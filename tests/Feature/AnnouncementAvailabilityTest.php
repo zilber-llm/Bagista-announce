@@ -8,6 +8,7 @@ use Norea\Announce\Jobs\SendConfirmation;
 use Norea\Announce\Models\Subscriber;
 use Norea\Announce\Services\CampaignService;
 use Norea\Announce\Services\ComingSoon;
+use Norea\Announce\Tests\Support\Sql;
 use Norea\Announce\Tests\TestCase;
 use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\Theme\Facades\Themes;
@@ -112,7 +113,7 @@ it('paginates announcement cards with a bounded number of product and announceme
     DB::enableQueryLog();
     DB::flushQueryLog();
     $first = $this->get(route('admin.marketing.announcements.index'))->assertOk()->viewData('cards');
-    $queries = collect(DB::getQueryLog())->filter(fn ($row) => preg_match('/select.*from `(?:products|product_attribute_values|announce_[a-z]+)`/i', $row['query']));
+    $queries = collect(DB::getQueryLog())->filter(fn ($row) => Sql::reads($row['query'], 'products|product_attribute_values|announce_[a-z_]+'));
     DB::disableQueryLog();
 
     expect($first->total())->toBeGreaterThanOrEqual(13)
@@ -134,10 +135,10 @@ it('returns only requested storefront announcement flags and bounds the card sta
     DB::enableQueryLog();
     DB::flushQueryLog();
     $card = Blade::render('<x-shop::products.card /> @stack("scripts")');
-    $catalogQueries = collect(DB::getQueryLog())->filter(fn ($row) => preg_match('/select.*from `(?:products|product_attribute_values)`/i', $row['query']));
+    $catalogQueries = collect(DB::getQueryLog())->filter(fn ($row) => Sql::reads($row['query'], 'products|product_attribute_values'));
     DB::disableQueryLog();
 
-    $route = 'shop.announce.card-status';
+    $route = 'shop.announce.card_status';
     expect($card)->toContain('requestCardStatus', json_encode(route($route), JSON_THROW_ON_ERROR))
         ->and($catalogQueries)->toBeEmpty();
     $this->getJson(route($route, ['ids' => [$ordinary->id, $shown->id, $outsideChannel->id]]))
@@ -154,7 +155,7 @@ it('serializes sparse and empty announcement IDs as JSON lists', function () {
     $status->shouldReceive('visibleAnnouncementIds')->with([198])->once()->andReturn([]);
 
     foreach ([[126, 181], [198]] as $ids) {
-        $json = $this->getJson(route('shop.announce.card-status', ['ids' => $ids]))->assertOk()->getContent();
+        $json = $this->getJson(route('shop.announce.card_status', ['ids' => $ids]))->assertOk()->getContent();
         $result = json_decode($json, false, flags: JSON_THROW_ON_ERROR);
         expect($result->coming_soon_ids)->toBeArray()->toBe(count($ids) > 1 ? $ids : []);
     }

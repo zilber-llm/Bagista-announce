@@ -24,6 +24,18 @@ class CampaignRepository extends Repository
         return Campaign::class;
     }
 
+    /** Run campaign mutations on the repository's database connection. */
+    public function transaction(callable $callback): mixed
+    {
+        return $this->getModel()->getConnection()->transaction($callback);
+    }
+
+    /** Schedule integration effects only after the enclosing transaction commits. */
+    public function afterCommit(callable $callback): void
+    {
+        $this->getModel()->getConnection()->afterCommit($callback);
+    }
+
     /** Serialize campaign state mutations with product-level updates. */
     public function lockProduct(ProductRepository $products, int $productId): void
     {

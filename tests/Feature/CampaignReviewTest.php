@@ -10,6 +10,7 @@ use Norea\Announce\Models\Campaign;
 use Norea\Announce\Models\Delivery;
 use Norea\Announce\Models\Subscriber;
 use Norea\Announce\Services\CampaignService;
+use Norea\Announce\Tests\Support\Sql;
 use Norea\Announce\Tests\TestCase;
 use Symfony\Component\Mailer\Transport\TransportInterface;
 
@@ -101,7 +102,7 @@ it('bulk snapshots recipients and queues bounded batches whose terminal failures
     try {
         $campaign = $this->service->start($this->data);
         $inserts = collect($connection->getQueryLog())->filter(
-            fn ($entry) => str_starts_with(strtolower($entry['query']), 'insert into `announce_deliveries`'),
+            fn ($entry) => Sql::inserts($entry['query'], 'announce_deliveries'),
         );
     } finally {
         $connection->disableQueryLog();

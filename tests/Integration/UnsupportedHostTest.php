@@ -12,7 +12,7 @@ uses(TestCase::class);
 it('keeps the storefront available and the addon inactive on an unsupported Bagisto host', function () {
     expect(HostCompatibility::version())->toBe('2.5.2')
         ->and(HostCompatibility::supported())->toBeFalse()
-        ->and(Route::has('shop.announce.card-status'))->toBeFalse()
+        ->and(Route::has('shop.announce.card_status'))->toBeFalse()
         ->and(Route::has('admin.marketing.announcements.index'))->toBeFalse()
         ->and(app(Cart::class)::class)->toBe(Cart::class)
         ->and(app(Menu::class)::class)->toBe(Menu::class);

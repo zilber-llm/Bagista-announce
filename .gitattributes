@@ -11,3 +11,9 @@
 /docs/review-evidence export-ignore
 /tests export-ignore
 /phpunit.xml export-ignore
+
+/docs/quality-gate.md export-ignore
+
+/docs/quality-gate-evidence.md export-ignore
+
+/AGENTS.md export-ignore

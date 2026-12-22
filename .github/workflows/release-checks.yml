@@ -4,6 +4,7 @@ on:
   pull_request:
   push:
     branches: [main, 'release/**']
+    tags: ['v*']
   workflow_dispatch:
 
 permissions:
@@ -12,12 +13,31 @@ permissions:
 jobs:
   lifecycle:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
           persist-credentials: false
       - run: node tests/Integration/card-status.cjs
-      - run: bash tests/Release/check-dist.sh
       - run: bash tests/Release/run.sh
+  distribution:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: bash tests/Release/check-dist.sh
+  quality-gate:
+    runs-on: ubuntu-24.04
+    needs: [lifecycle, distribution]
+    if: always()
+    steps:
+      - name: Require each automated stage to pass
+        env:
+          LIFECYCLE: ${{ needs.lifecycle.result }}
+          DISTRIBUTION: ${{ needs.distribution.result }}
+        run: |
+          test "$LIFECYCLE" = success
+          test "$DISTRIBUTION" = success

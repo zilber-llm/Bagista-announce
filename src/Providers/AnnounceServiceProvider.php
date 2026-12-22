@@ -32,6 +32,7 @@ class AnnounceServiceProvider extends ServiceProvider
 
         $this->mergeConfigFrom(__DIR__.'/../Config/system.php', 'core');
         $this->mergeConfigFrom(__DIR__.'/../Config/acl.php', 'acl');
+        $this->mergeConfigFrom(__DIR__.'/../Config/admin-menu.php', 'menu.admin');
 
         $this->app->booting(function () {
             $this->app->make('concord')->registerModule(ModuleServiceProvider::class, [
