@@ -21,6 +21,10 @@ if (! app()->environment('testing') || DB::connection()->getDatabaseName() !== (
     throw new RuntimeException('Run synthetic fixture only in layout proof.');
 }
 $locale = app()->getLocale();
+$suffix = getenv('ANNOUNCE_FIXTURE_SUFFIX') ?: 'v112';
+if (! preg_match('/^[a-z0-9-]+$/D', $suffix)) {
+    throw new RuntimeException('Invalid fixture suffix');
+}
 $fixtures = new class
 {
     use ProductTestBench;
@@ -28,12 +32,12 @@ $fixtures = new class
 
 $future = $fixtures->createSimpleProduct([
     'name' => ['locale' => $locale, 'text_value' => 'Book announced for responsive review'],
-    'url_key' => ['locale' => $locale, 'text_value' => 'announced-layout-review-v112'],
+    'url_key' => ['locale' => $locale, 'text_value' => 'announced-layout-review-'.$suffix],
     'short_description' => ['locale' => $locale, 'text_value' => '<p>Illustrated sample title with accessible preorder information in the details column.</p>'],
 ]);
 $ordinary = $fixtures->createSimpleProduct([
     'name' => ['locale' => $locale, 'text_value' => 'Regular item for responsive comparison'],
-    'url_key' => ['locale' => $locale, 'text_value' => 'regular-layout-review-v112'],
+    'url_key' => ['locale' => $locale, 'text_value' => 'regular-layout-review-'.$suffix],
 ]);
 $attribute = app(AttributeRepository::class)->findOneByField('code', 'coming_soon');
 $future->attribute_values()->create(['attribute_id' => $attribute->id, 'boolean_value' => true, 'unique_id' => $future->id.'|'.$attribute->id]);

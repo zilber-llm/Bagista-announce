@@ -196,6 +196,30 @@ async function submit(page, group) {
             });
             await ctx.close();
         }
+        const locales=JSON.parse(execFileSync(fixture,['locales'],{encoding:'utf8'}));
+        assert.equal(locales.length,23,'Expected real storefront locale coverage');
+        for(const entry of locales) {
+            const ctx=await browser.newContext();
+            try {
+                const page=await ctx.newPage();
+                page.setDefaultTimeout(9000);
+                for(const width of [375,768,1024,1440]) {
+                    await check('real locale '+entry.locale+' '+entry.direction+' '+width,async()=>{
+                        await page.setViewportSize({width,height:1000});
+                        const res=await page.goto(new URL(entry.url,base).href);
+                        assert.equal(res.status(),200,'Localized product page unavailable');
+                        const panel=page.locator('.announce-notify-panel');
+                        await panel.waitFor();
+                        const result=await panel.evaluate(el=>({lang:document.documentElement.lang,dir:document.documentElement.dir,button:el.querySelector('button').innerText.trim(),email:el.querySelector('label span').innerText.trim(),width:el.querySelector('input[type=email]').getBoundingClientRect().width,doc:document.documentElement.scrollWidth,viewport:innerWidth,overflow:el.scrollWidth-el.clientWidth}));
+                        assert.equal(result.lang.replace('-','_').toLowerCase(),entry.locale.replace('-','_').toLowerCase(),'Requested locale was not actually activated');
+                        assert.equal(result.dir,entry.direction,'Wrong page writing direction');
+                        assert.equal(result.button,entry.button,'Localized button text missing');
+                        assert.equal(result.email,entry.email,'Localized email label missing');
+                        assert.ok(result.doc<=result.viewport+1&&result.overflow<=1&&result.width>=120,JSON.stringify(result));
+                    });
+                }
+            } finally { await ctx.close(); }
+        }
     } finally { await browser.close(); }
     console.log('Browser gate',checks.length,'pass',failures.length,'fail');
     if(failures.length) process.exitCode=1;

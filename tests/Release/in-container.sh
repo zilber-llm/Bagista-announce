@@ -105,6 +105,11 @@ for prior in /work/priors/*; do
     if ! php -r 'exit(version_compare($argv[1], $argv[2], "<") ? 0 : 1);' "$prior_version" "$candidate_version"; then continue; fi
     select_package "$prior" "$prior_version"
     php artisan migrate --force --no-ansi
+    case "$prior_version" in
+        1.1.0|1.1.1|1.1.2)
+            bash /work/candidate/tests/QualityGate/historical-run.sh "$prior_version" || quality_failed=1
+            ;;
+    esac
     php /work/candidate/tests/Release/verify-prior-upgrade.php seed "$prior_version"
     select_package /work/distribution "$candidate_version"
     php artisan migrate --force --no-ansi

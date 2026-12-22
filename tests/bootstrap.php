@@ -8,7 +8,9 @@ if (! $bagisto || ! is_file($bagisto.'/vendor/autoload.php')) {
 
 $loader = require $bagisto.'/vendor/autoload.php';
 $loader->addPsr4('Norea\\Announce\\Tests\\', __DIR__);
-$loader->addPsr4('Norea\\Announce\\', dirname(__DIR__).'/src');
+if (! getenv('ANNOUNCE_HISTORICAL')) {
+    $loader->addPsr4('Norea\\Announce\\', dirname(__DIR__).'/src');
+}
 putenv('APP_BASE_PATH='.$bagisto);
 
 require __DIR__.'/Pest.php';

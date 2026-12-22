@@ -8,6 +8,7 @@ cleanup() { if (( server > 0 )); then kill "$server" 2>/dev/null || true; fi; rm
 trap cleanup EXIT
 export APP_ENV=testing APP_URL=http://127.0.0.1:8000 SESSION_DRIVER=file CACHE_STORE=array MAIL_MAILER=array
 export NOTIFY_PROOF_DB="${DB_DATABASE:?}"
+export ANNOUNCE_FIXTURE_SUFFIX="gate-$(date +%s)-$$"
 export QUALITY_BASE_URL="$APP_URL"
 export QUALITY_FIXTURE_COMMAND="$root/tests/QualityGate/fixture-run.sh"
 export QUALITY_CONFIG_JSON="$tmp/config.json"
@@ -15,11 +16,14 @@ export QUALITY_PRODUCTS_JSON="$tmp/products.json"
 php "$root/tests/QualityGate/fixture.php" > "$QUALITY_CONFIG_JSON"
 php "$root/tests/Integration/notify-responsive-seed.php" > "$QUALITY_PRODUCTS_JSON"
 cd "$BAGISTO_ROOT"
-php artisan serve --host=127.0.0.1 --port=8000 > "$tmp/server.log" 2>&1 &
+php artisan serve --host=127.0.0.1 --port=8000 --no-reload > "$tmp/server.log" 2>&1 &
 server=$!
 for i in {1..30}; do
     if curl -fsS "$QUALITY_BASE_URL/admin/login" >/dev/null; then break; fi
     sleep 1
 done
 if ! curl -fsS "$QUALITY_BASE_URL/admin/login" >/dev/null; then cat "$tmp/server.log" >&2; exit 1; fi
-node "$root/tests/QualityGate/browser.cjs"
+status=0
+node "$root/tests/QualityGate/stock-form-contract.cjs" || status=1
+node "$root/tests/QualityGate/browser.cjs" || status=1
+exit "$status"

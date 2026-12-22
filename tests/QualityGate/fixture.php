@@ -5,6 +5,9 @@ declare(strict_types=1);
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Webkul\Attribute\Repositories\AttributeRepository;
+use Webkul\Core\Models\Locale;
+use Webkul\Product\Tests\Concerns\ProductTestBench;
 use Webkul\User\Models\Role;
 
 $root = getenv('BAGISTO_ROOT') ?: '/app';
@@ -57,6 +60,39 @@ if (($argv[1] ?? '') === 'role-user') {
     $email = $name.'@example.test';
     DB::table('admins')->insert(['name' => $name, 'email' => $email, 'password' => bcrypt('quality-test-only-123'), 'role_id' => $role->id, 'status' => true, 'created_at' => now(), 'updated_at' => now()]);
     echo json_encode(['email' => $email], JSON_THROW_ON_ERROR), PHP_EOL;
+    exit(0);
+}
+if (($argv[1] ?? '') === 'locales') {
+    $localeDir = $root.'/packages/Webkul/Shop/src/Resources/lang';
+    $supported = array_map('basename', glob($localeDir.'/*', GLOB_ONLYDIR));
+    if (count($supported) !== 23) {
+        throw new RuntimeException('Unexpected supported locale inventory');
+    }
+    $fixtures = new class
+    {
+        use ProductTestBench;
+    };
+    $channel = core()->getDefaultChannel();
+    $attribute = app(AttributeRepository::class)->findOneByField('code', 'coming_soon');
+    $result = [];
+    foreach ($supported as $code) {
+        $direction = in_array($code, ['ar', 'fa', 'he'], true) ? 'rtl' : 'ltr';
+        $locale = Locale::firstOrCreate(['code' => $code], ['name' => $code, 'direction' => $direction]);
+        $channel->locales()->syncWithoutDetaching([$locale->id]);
+        app()->setLocale($code);
+        $slug = 'quality-locale-'.strtolower(str_replace('_', '-', $code)).'-'.bin2hex(random_bytes(3));
+        $product = $fixtures->createSimpleProduct([
+            'name' => ['locale' => $code, 'text_value' => 'Quality gate localized synthetic product'],
+            'url_key' => ['locale' => $code, 'text_value' => $slug],
+        ]);
+        $product->attribute_values()->create(['attribute_id' => $attribute->id, 'boolean_value' => true, 'unique_id' => $product->id.'|'.$attribute->id]);
+        $channel->unsetRelation('locales');
+        // Clear custom button value for this locale so the actual translation is tested.
+        DB::table('core_config')->where(['code' => 'general.announce.settings.button', 'channel_code' => $channel->code, 'locale_code' => $code])->delete();
+        $result[] = ['locale' => $code, 'direction' => $locale->direction, 'url' => '/'.$slug.'?locale='.rawurlencode($code), 'button' => trans('announce::app.shop.soon-button'), 'email' => trans('announce::app.shop.soon-placeholder')];
+    }
+    Artisan::call('responsecache:clear');
+    echo json_encode($result, JSON_THROW_ON_ERROR), PHP_EOL;
     exit(0);
 }
 if (($argv[1] ?? '') === 'layout') {

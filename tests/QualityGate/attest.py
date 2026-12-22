@@ -13,11 +13,11 @@ if not name:
  sys.exit(1)
 try:
  a=json.loads(pathlib.Path(name).read_text())
- assert a['commit']==sha and a['archive_sha256']==archive, 'Review is for a different candidate'
- assert set(a['reviews'])==required, 'Review inventory incomplete or unexpected'
+ if a['commit']!=sha or a['archive_sha256']!=archive: raise ValueError('Review is for a different candidate')
+ if set(a['reviews'])!=required: raise ValueError('Review inventory incomplete or unexpected')
  for k in required:
   row=a['reviews'][k]
-  assert row['result']=='passed' and row['reviewer'].strip() and row['evidence'].strip(), f'Missing reviewed evidence: {k}'
+  if row['result']!='passed' or not row['reviewer'].strip() or not row['evidence'].strip(): raise ValueError(f'Missing reviewed evidence: {k}')
 except (AssertionError, KeyError, TypeError, OSError, ValueError) as e:
  print('RELEASE BLOCKED: '+str(e),file=sys.stderr);sys.exit(1)
 print('Explicit review attestation matches the immutable candidate')

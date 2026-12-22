@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Check links and public release identity from the actual exported archive (offline)."""
-import io, pathlib, re, subprocess, sys, tarfile
+import io, os, pathlib, re, subprocess, sys, tarfile
 root = pathlib.Path(__file__).resolve().parents[2]
-archive = subprocess.check_output(["git","-C",str(root),"archive","--format=tar", "HEAD"])
+archive = subprocess.check_output(["git","-C",str(root),"archive","--format=tar", os.environ.get("QUALITY_REF","HEAD")])
 errors=[]
 with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
     paths={m.name.rstrip("/") for m in tar.getmembers()}

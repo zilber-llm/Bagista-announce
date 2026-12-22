@@ -11,7 +11,7 @@ use Norea\Announce\Tests\TestCase;
 uses(TestCase::class);
 
 dataset('campaign batch edges', function () {
-    $size = CampaignService::BATCH_SIZE;
+    $size = defined(CampaignService::class.'::BATCH_SIZE') ? CampaignService::BATCH_SIZE : 25;
     foreach (array_unique([1, $size - 1, $size, $size + 1, 2 * $size + 1]) as $count) {
         yield (string) $count => [$count];
     }
@@ -28,14 +28,18 @@ it('partitions every eligible recipient exactly once independently of batch size
     Subscriber::create(['product_id' => $product->id, 'email' => 'not-confirmed@example.test', 'locale' => 'en']);
     $service = app(CampaignService::class);
     $campaign = $service->start(['product_id' => $product->id, 'subject' => 'Synthetic', 'body' => 'Synthetic']);
+    $bound = defined(CampaignService::class.'::BATCH_SIZE') ? CampaignService::BATCH_SIZE : 25;
     $jobs = Queue::pushed(SendAnnouncementCampaign::class)->values();
     expect($campaign->total_recipients)->toBe($count)
-        ->and($jobs)->toHaveCount((int) ceil($count / CampaignService::BATCH_SIZE));
+        ->and($jobs)->toHaveCount((int) ceil($count / $bound));
     $all = Delivery::where('campaign_id', $campaign->id)->pluck('id')->sort()->values()->all();
     $union = [];
     foreach ($jobs as $job) {
-        $ids = Delivery::where('campaign_id', $campaign->id)->whereBetween('id', [$job->firstDeliveryId, $job->lastDeliveryId])->pluck('id')->all();
-        expect(count($ids))->toBeGreaterThan(0)->toBeLessThanOrEqual(CampaignService::BATCH_SIZE);
+        // A legacy unbounded job covers the entire campaign; newer jobs expose explicit ranges.
+        $ids = isset($job->firstDeliveryId, $job->lastDeliveryId)
+            ? Delivery::where('campaign_id', $campaign->id)->whereBetween('id', [$job->firstDeliveryId, $job->lastDeliveryId])->pluck('id')->all()
+            : $all;
+        expect(count($ids))->toBeGreaterThan(0)->toBeLessThanOrEqual($bound);
         $union = array_merge($union, $ids);
     }
     sort($union);

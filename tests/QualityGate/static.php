@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 // Package-wide inventory. Accumulate failures so one missing locale cannot hide another.
-$root = dirname(__DIR__, 2);
+$root = getenv('QUALITY_PACKAGE_ROOT') ?: dirname(__DIR__, 2);
 $errors = [];
 $fail = static function (string $why) use (&$errors): void {
     $errors[] = $why;
@@ -84,6 +84,45 @@ foreach (array_keys($inventory) as $file) {
         }
     }
 }
+// Also detect a key referenced by the package but absent even from the canonical locale.
+$canonical = [];
+foreach (glob($localeRoot.'/en/*.php') as $file) {
+    foreach ($flatten(require $file) as $key => $_) {
+        $canonical[basename($file, '.php').'.'.$key] = true;
+    }
+}
+$seenKeys = [];
+foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root.'/src')) as $file) {
+    if (! $file->isFile() || ! in_array($file->getExtension(), ['php', 'js', 'vue'], true) || str_contains($file->getPathname(), '/Resources/lang/')) {
+        continue;
+    }
+    preg_match_all('/[\x27\x22]announce::([a-z0-9-]+(?:\.[a-z0-9-]+)+)[\x27\x22]/', file_get_contents($file->getPathname()), $matches);
+    foreach ($matches[1] as $key) {
+        // announce:: is also the Blade namespace; only known translation namespaces apply.
+        $namespace = explode('.', $key)[0].'.php';
+        if (isset($inventory[$namespace])) {
+            $seenKeys[$key] = $file->getFilename();
+        }
+    }
+}
+foreach (array_diff_key($seenKeys, $canonical) as $key => $file) {
+    $fail('Missing canonical translation '.$key.' referenced by '.$file);
+}
+// A reviewed independent status glossary catches semantic regressions in translated state labels.
+$glossary = require __DIR__.'/status-glossary.php';
+foreach ($glossary as $locale => $terms) {
+    if (! is_file($localeRoot.'/'.$locale.'/app.php')) {
+        $fail('Status glossary locale missing: '.$locale);
+
+        continue;
+    }
+    $actual = $flatten(require $localeRoot.'/'.$locale.'/app.php');
+    foreach ($terms as $key => $expected) {
+        if (($actual[$key] ?? null) !== $expected) {
+            $fail('Status glossary mismatch: '.$locale.' '.$key);
+        }
+    }
+}
 $routes = glob($root.'/src/Routes/*.php');
 foreach ($routes as $file) {
     preg_match_all('/->name\([\x27\x22]([^\x27\x22]+)[\x27\x22]\)/', file_get_contents($file), $matches);
@@ -94,7 +133,11 @@ foreach ($routes as $file) {
     }
 }
 // Discover every extension model and ensure it has the Bagisto/Concord structure.
-$module = file_get_contents($root.'/src/Providers/ModuleServiceProvider.php');
+$modulePath = $root.'/src/Providers/ModuleServiceProvider.php';
+$module = is_file($modulePath) ? file_get_contents($modulePath) : '';
+if ($module === '') {
+    $fail('Missing native Concord module provider');
+}
 foreach (glob($root.'/src/Models/*.php') as $file) {
     $name = basename($file, '.php');
     if (str_ends_with($name, 'Proxy')) {
@@ -124,8 +167,19 @@ foreach (['Http/Controllers', 'Jobs', 'Services', 'DataGrids', 'Resources/views'
         }
     }
 }
-$manifest = require $root.'/src/Resources/manifest.php';
-$version = $manifest['version'];
+$composer = json_decode(file_get_contents($root.'/composer.json'), true, flags: JSON_THROW_ON_ERROR);
+if (isset($composer['extra']['branch-alias'])) {
+    $fail('Stale branch-alias in distribution metadata');
+}
+if (isset($composer['require']['bagisto/bagisto'])) {
+    $fail('Bagisto is the Composer root; a direct root requirement breaks archive installation');
+}
+$manifestPath = $root.'/src/Resources/manifest.php';
+$manifest = is_file($manifestPath) ? require $manifestPath : [];
+$version = $manifest['version'] ?? '';
+if ($version === '') {
+    $fail('Missing release manifest version');
+}
 $readme = file_get_contents($root.'/README.md');
 if (! preg_match('/This README covers \*\*'.preg_quote($version, '/').'\*\*/', $readme)) {
     $fail('README current version must match manifest '.$version);
@@ -134,7 +188,11 @@ if (! is_file($root.'/docs/releases/'.$version.'.md')) {
     $fail('Missing current release notes '.$version);
 }
 // Menu entries are a native configuration contract, not simply arbitrary links in HTML.
-$acl = require $root.'/src/Config/acl.php';
+$aclFile = $root.'/src/Config/acl.php';
+$acl = is_file($aclFile) ? require $aclFile : [];
+if (! $acl) {
+    $fail('Missing native ACL configuration');
+}
 $menuPath = $root.'/src/Config/admin-menu.php';
 $menu = is_file($menuPath) ? require $menuPath : [];
 $menuKeys = array_column($menu, 'key');
