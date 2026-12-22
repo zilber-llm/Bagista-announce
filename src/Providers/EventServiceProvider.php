@@ -2,9 +2,12 @@
 
 namespace Norea\Announce\Providers;
 
+use Illuminate\Routing\Events\RouteMatched;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Norea\Announce\Http\Middleware\ScopeAnnouncementMenu;
+use Norea\Announce\Http\Middleware\ValidateAnnouncementConfiguration;
 use Norea\Announce\Services\AnnouncementSettings;
 use Norea\Announce\Services\ComingSoon;
 use Webkul\Theme\ViewRenderEventManager;
@@ -18,8 +21,19 @@ class EventServiceProvider extends ServiceProvider
                 Route::has('admin.marketing.announcements.index')
                 && auth('admin')->check()
                 && bouncer()->hasPermission('marketing.announcements')
+                && ! bouncer()->hasPermission('marketing')
             ) {
                 $event->addTemplate('announce::admin.announcements.shortcut');
+            }
+        });
+
+        Event::listen(RouteMatched::class, function (RouteMatched $event): void {
+            if (str_starts_with((string) $event->route->getName(), 'admin.')) {
+                $event->route->middleware(ScopeAnnouncementMenu::class);
+            }
+
+            if ($event->route->getName() === 'admin.configuration.store') {
+                $event->route->middleware(ValidateAnnouncementConfiguration::class);
             }
         });
 

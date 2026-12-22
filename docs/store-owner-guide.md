@@ -8,7 +8,7 @@ Announce lets shoppers subscribe to a release announcement for a Coming Soon pro
 - Configure a persistent queue, a supervised worker, and the shop's mail transport. The worker must share the shop's app URL, key, database and mail settings; otherwise signed confirmation and unsubscribe links can fail.
 - Try installation or upgrade on staging first. The default storefront theme is supported automatically. See [theme compatibility](../README.md#installation) before using a customized storefront.
 
-After `v1.1.1` is available on Packagist, run from the seeded Bagisto installation:
+After `v1.1.3` is available on Packagist, run from the seeded Bagisto installation:
 
 ```bash
 composer require norea/bagisto-announce:^1.1
@@ -27,7 +27,7 @@ For an untagged checkout, use the [local installation procedure](../README.md#in
 
 ## Send the release announcement
 
-1. Grant the relevant staff role **Marketing → Announcements**, then open the **Announcements** shortcut in the admin layout. Within that screen, find the product and open **Subscribers** if you need to inspect the list.
+1. Grant the relevant staff role **Marketing → Announcements**, then open the **Marketing → Announcements** menu. A shortcut is available only for legacy leaf-only permissions. Within that screen, find the product and open **Subscribers** if you need to inspect the list.
 2. While the product is **still marked Coming Soon**, enter the **Subject** and **Content**, then click **Send**. The number beside Send is the count of eligible recipients. A product without recipients or with a campaign already active cannot start another one.
 3. The worker sends to confirmed subscribers who have not unsubscribed or already been notified. Each announcement includes an unsubscribe link. The subject and content are sent as entered; the surrounding email text follows the recipient's saved language.
 4. To open sales, turn off **Coming soon** and verify stock, price and the purchase controls. This is a separate manual step. Queueing an email does not change the product status, and a mail worker may send before you clear the flag. If you send before the product is purchasable, use wording that gives the actual planned availability.
@@ -36,7 +36,7 @@ For an untagged checkout, use the [local installation procedure](../README.md#in
 
 ## Upgrade or remove the extension
 
-For 1.1.0 → 1.1.1, follow the [current upgrade steps](releases/1.1.1.md#upgrade). The legacy migration notes below apply to 1.0.0.
+For upgrades within 1.1.x, follow the [current upgrade steps](releases/1.1.3.md#upgrade). The legacy migration notes below apply to 1.0.0.
 
 Back up the database, published configuration and customized views. Stop new campaign launches, let old jobs finish, and stop the old workers before changing versions. The upgrade refuses to proceed if there are unfinished legacy campaigns or records referencing missing products. Resolve the cause and retry; the migration does not silently delete those records.
 

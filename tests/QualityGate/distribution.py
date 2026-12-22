@@ -10,7 +10,7 @@ with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
         if required not in paths:
             errors.append(f"Required artifact missing: {required}")
     for path in sorted(paths):
-        if path.startswith((".github/","tests/","docs/review-evidence/")):
+        if path == "AGENTS.md" or path.startswith((".github/","tests/","docs/review-evidence/")):
             errors.append(f"Internal material published: {path}")
         if not path.endswith(".md"):
             continue

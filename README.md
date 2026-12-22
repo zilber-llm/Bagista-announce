@@ -2,12 +2,12 @@
 
 Coming-soon products, confirmed email subscriptions and queued release announcements for Bagisto. Composer package: **`norea/bagisto-announce`** (MIT).
 
-This README covers **1.1.1**.
+This README covers **1.1.3**.
 
 - [Store owner guide](docs/store-owner-guide.md): installation, daily workflow and upgrades.
-- [Release notes](docs/releases/1.1.1.md): changes and compatibility.
-- [Automated tests](docs/automated-tests.md): how to run them, what they cover and what was verified.
-- [Marketplace checklist](docs/marketplace-checklist.md) and [second-review acceptance matrix](docs/marketplace-second-review.md): review traceability.
+- [Release notes](docs/releases/1.1.3.md): changes and compatibility.
+- [Quality Gate](https://github.com/zilber-llm/Bagista-announce/blob/v1.1.3/docs/quality-gate.md): mandatory release checks, invariant traceability and reproduction.
+- [Marketplace checklist](https://github.com/zilber-llm/Bagista-announce/blob/v1.1.2/docs/marketplace-checklist.md) and [second-review acceptance matrix](https://github.com/zilber-llm/Bagista-announce/blob/v1.1.2/docs/marketplace-second-review.md): review traceability.
 
 ## Compatibility
 
@@ -26,7 +26,7 @@ The manifest requires only PHP and Laravel, records the Bagisto range as metadat
 
 Install and seed Bagisto **before** installing Announce. The extension adds a product attribute using the seeded Bagisto attribute family.
 
-Once tag `v1.1.1` is available on Packagist, use:
+Once tag `v1.1.3` is available on Packagist, use:
 
 ```bash
 composer require norea/bagisto-announce:^1.1
@@ -38,8 +38,8 @@ php artisan responsecache:clear
 To test an untagged checkout in a disposable Bagisto installation, register it as a path repository and assign the local extension version explicitly:
 
 ```bash
-composer config --json repositories.announce-path '{"type":"path","url":"/absolute/path/to/Bagista-announce","options":{"symlink":true,"versions":{"norea/bagisto-announce":"1.1.2"}}}'
-composer require norea/bagisto-announce:1.1.2
+composer config --json repositories.announce-path '{"type":"path","url":"/absolute/path/to/Bagista-announce","options":{"symlink":true,"versions":{"norea/bagisto-announce":"1.1.3"}}}'
+composer require norea/bagisto-announce:1.1.3
 ```
 
 Then run the same migration and cache-clear commands. The local version applies only to the extension, not to the Bagisto root package.
@@ -55,9 +55,9 @@ A custom theme's own copies take precedence; if it omits the render event, add i
 
 The source templates and standard translated labels derive from Bagisto 2.5.1 (MIT); see [the retained upstream license](docs/BAGISTO-LICENSE). They must be reviewed against upstream before widening compatibility.
 
-## Upgrade from 1.1.0
+## Upgrade within 1.1.x
 
-Back up the database, finish existing queue work and follow the [1.1.1 release notes](docs/releases/1.1.1.md#upgrade). Update Composer dependencies, run migrations, clear caches and restart the workers.
+Back up the database, finish existing queue work and follow the [1.1.3 release notes](docs/releases/1.1.3.md#upgrade). Update Composer dependencies, run migrations, clear caches and restart the workers.
 
 ## Upgrade from 1.0.0
 
@@ -100,7 +100,7 @@ The product row lock and unique nullable `active_product_id` permit **one active
 
 ## Administration and extension points
 
-Grant **Marketing → Announcements** (`marketing.announcements`) to a role, then use the **Announcements** shortcut in the admin layout. Announce uses Bagisto's ACL and the native admin render event rather than replacing Menu; the shortcut is available to leaf-only roles without granting other marketing access. Under **Configuration → General → Announce** you can disable new opt-ins, customize the form text, or require separate consent. Disabling new opt-ins does not expose Coming Soon items for sale or disable existing unsubscribe links.
+Grant **Marketing → Announcements** (`marketing.announcements`) to a role, then open the native **Marketing → Announcements** menu. Announce registers the menu and ACL using Bagisto configuration without replacing Menu. A shortcut appears only for legacy custom roles that have the child permission but not its Marketing parent; it does not grant other marketing access. Under **Configuration → General → Announce** you can disable new opt-ins, customize the form text, or require separate consent. Disabling new opt-ins does not expose Coming Soon items for sale or disable existing unsubscribe links.
 
 The screen uses standard admin forms, paginated announcement cards and a paginated, searchable Subscriber DataGrid. A visible configurable variant that inherits Coming Soon stores its subscribers and counts under its own product ID; campaigns for the parent and variant have separate audiences. Open a row's edit action to change Sent. A manual change sends no mail, does not confirm consent and cannot override an unsubscribe. Editing sent flags is refused while the product has an active campaign. Dates use `core()->formatDate()`; the layout displays flash messages once.
 
@@ -114,7 +114,7 @@ Events:
 
 Before-hooks run within the relevant transaction. The post-send and campaign completion hooks run after commit; their exceptions are reported without reversing the recorded delivery or campaign state. Cart protection uses `checkout.cart.add.before` and checks every prepared composite line before persistence. Cart validation now removes only lines that became unavailable, so shoppers can continue with the remaining items.
 
-Public routes: `shop.announce.card-status`, `shop.announce.notify`, `shop.announce.confirm`, `shop.announce.unsubscribe`. Admin routes start with `admin.marketing.announcements`, with `index`, `send`, `subscribers`, and `subscribers.update` suffixes. The old route **names** are replaced; the main admin URL remains unchanged.
+Public routes: `shop.announce.card_status`, `shop.announce.notify`, `shop.announce.confirm`, `shop.announce.unsubscribe`. Admin routes start with `admin.marketing.announcements`, with `index`, `send`, `subscribers`, and `subscribers.update` suffixes. The card-status URL remains `/announce/card-status`; its symbolic route name uses an underscore. The main admin URL remains unchanged.
 
 ## Rollback and removal
 
@@ -127,10 +127,10 @@ For permanent removal, stop/drain workers, export the tables and attribute value
 Run the release checks from a Git checkout with both the `v1.0.0` and `v1.1.0` tags and Docker available:
 
 ```bash
-bash tests/Release/run.sh
+bash tests/QualityGate/run.sh
 ```
 
-The runner starts an isolated PHP 8.4 container and MariaDB database, with no published ports or access to a shop database. It downloads the Bagisto 2.5.1 tag archive, checks the Composer lock, installs the candidate, runs Pest/Pint/PHP lint, tests an actual queue worker with a local SMTP failure and retry, uninstalls the extension and verifies upgrades from 1.1.0 and 1.0.0, including legacy migration preflights and rollback/reapply. GitHub Actions uses the same command. No remote tests are triggered by running it locally.
+The mandatory release gate runs the automated distribution, isolated stock-host, historical, mutation, SMTP, browser, localization and upgrade checks and verifies an explicit review attestation bound to the exact commit and archive. CI runs both automated jobs and an aggregate `quality-gate` check. See the [Quality Gate procedure](https://github.com/zilber-llm/Bagista-announce/blob/v1.1.3/docs/quality-gate.md). No remote tests are triggered by running it locally. A release must not be tagged while any applicable check or attestation is missing or failing.
 
 Feature tests follow Bagisto's Pest conventions and run against an installed, seeded disposable host. Database names must start with `announce_`; never use a real shop database. Install this package into that host and run its migrations first. `BAGISTO_ROOT` selects the test host; it is unrelated to Composer root-version resolution.
 
@@ -140,7 +140,7 @@ BAGISTO_ROOT=/path/to/bagisto DB_DATABASE=announce_feature \
 php /path/to/bagisto/vendor/bin/pint --config=/path/to/bagisto/pint.json --test
 ```
 
-The feature database should start with Bagisto seed data and no announcement subscriptions/campaigns. Integration scripts in `tests/Integration` additionally require `APP_ENV=testing` and an `announce_*` database. `orphan-preflight.php` rolls back and reapplies the last schema migration and creates/deletes a synthetic orphan: use a dedicated upgrade-test database only. See [the report](docs/marketplace-review.md) for actual commands, results, concurrency/worker runs and browser coverage.
+The feature database should start with Bagisto seed data and no announcement subscriptions/campaigns. Integration scripts in `tests/Integration` additionally require `APP_ENV=testing` and an `announce_*` database. `orphan-preflight.php` rolls back and reapplies the last schema migration and creates/deletes a synthetic orphan: use a dedicated upgrade-test database only. See [the historical report](https://github.com/zilber-llm/Bagista-announce/blob/v1.1.2/docs/marketplace-review.md) for actual commands, results, concurrency/worker runs and browser coverage.
 
 ## Repository spelling
 

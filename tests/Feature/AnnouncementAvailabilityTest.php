@@ -138,7 +138,7 @@ it('returns only requested storefront announcement flags and bounds the card sta
     $catalogQueries = collect(DB::getQueryLog())->filter(fn ($row) => Sql::reads($row['query'], 'products|product_attribute_values'));
     DB::disableQueryLog();
 
-    $route = 'shop.announce.card-status';
+    $route = 'shop.announce.card_status';
     expect($card)->toContain('requestCardStatus', json_encode(route($route), JSON_THROW_ON_ERROR))
         ->and($catalogQueries)->toBeEmpty();
     $this->getJson(route($route, ['ids' => [$ordinary->id, $shown->id, $outsideChannel->id]]))
@@ -155,7 +155,7 @@ it('serializes sparse and empty announcement IDs as JSON lists', function () {
     $status->shouldReceive('visibleAnnouncementIds')->with([198])->once()->andReturn([]);
 
     foreach ([[126, 181], [198]] as $ids) {
-        $json = $this->getJson(route('shop.announce.card-status', ['ids' => $ids]))->assertOk()->getContent();
+        $json = $this->getJson(route('shop.announce.card_status', ['ids' => $ids]))->assertOk()->getContent();
         $result = json_decode($json, false, flags: JSON_THROW_ON_ERROR);
         expect($result->coming_soon_ids)->toBeArray()->toBe(count($ids) > 1 ? $ids : []);
     }

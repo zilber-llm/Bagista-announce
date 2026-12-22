@@ -32,9 +32,7 @@ class CampaignService
     /** Serialize campaign creation on the product row and enforce it with a unique key. */
     public function start(array $data): object
     {
-        $connection = $this->campaigns->getModel()->getConnection();
-
-        return $connection->transaction(function () use ($data, $connection) {
+        return $this->campaigns->transaction(function () use ($data) {
             $productId = $data['product_id'];
             $this->campaigns->lockProduct($this->products, $productId);
             $this->assertIdle($productId);
@@ -61,7 +59,7 @@ class CampaignService
             }
 
             $campaign->update(['total_recipients' => $total]);
-            $connection->afterCommit(fn () => $this->enqueue($campaign->id));
+            $this->campaigns->afterCommit(fn () => $this->enqueue($campaign->id));
 
             return $campaign;
         });
@@ -115,7 +113,7 @@ class CampaignService
 
     private function sendDelivery(int $campaignId, int $deliveryId): void
     {
-        $accepted = $this->campaigns->getModel()->getConnection()->transaction(function () use ($campaignId, $deliveryId) {
+        $accepted = $this->campaigns->transaction(function () use ($campaignId, $deliveryId) {
             $campaign = $this->campaigns->findForUpdate($campaignId);
 
             if (! $campaign || ! $campaign->active_product_id) {
@@ -160,7 +158,7 @@ class CampaignService
 
     private function finalizeIfFinished(int $campaignId): void
     {
-        $completed = $this->campaigns->getModel()->getConnection()->transaction(function () use ($campaignId) {
+        $completed = $this->campaigns->transaction(function () use ($campaignId) {
             $campaign = $this->campaigns->findForUpdate($campaignId);
 
             if (! $campaign || ! $campaign->active_product_id) {
@@ -185,7 +183,7 @@ class CampaignService
     /** Observer failure cannot undo an accepted delivery or successful finalization. */
     private function dispatchAfterCommit(string $event, array $arguments): void
     {
-        $this->campaigns->getModel()->getConnection()->afterCommit(static function () use ($event, $arguments) {
+        $this->campaigns->afterCommit(static function () use ($event, $arguments) {
             try {
                 Event::dispatch($event, $arguments);
             } catch (Throwable $exception) {
@@ -197,7 +195,7 @@ class CampaignService
     /** A terminal failure affects only its batch, or the whole campaign if queue submission failed. */
     public function fail(int $campaignId, Throwable $exception, ?int $first = null, ?int $last = null): void
     {
-        $this->campaigns->getModel()->getConnection()->transaction(function () use ($campaignId, $exception, $first, $last) {
+        $this->campaigns->transaction(function () use ($campaignId, $exception, $first, $last) {
             $campaign = $this->campaigns->findForUpdate($campaignId);
 
             if (! $campaign || ! $campaign->active_product_id) {
@@ -223,7 +221,7 @@ class CampaignService
 
     public function setSent(array $data): void
     {
-        $this->campaigns->getModel()->getConnection()->transaction(function () use ($data) {
+        $this->campaigns->transaction(function () use ($data) {
             $this->campaigns->lockProduct($this->products, $data['product_id']);
             $this->assertIdle($data['product_id']);
             $rows = $this->subscribers->forProduct($data['product_id'])
